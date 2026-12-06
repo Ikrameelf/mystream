@@ -20,14 +20,15 @@ button:hover{background:#444}
 nav button.active,.primary{background:var(--red)}
 .search{margin-left:auto;width:min(240px,35vw);background:#25252d;color:white;border:1px solid #555;padding:11px;border-radius:7px}
 main{padding:20px 4% 60px}
-.hero{min-height:230px;padding:35px 28px;border-radius:13px;background:linear-gradient(90deg,#181820 20%,#181820bb),linear-gradient(135deg,#444,#171717);display:flex;flex-direction:column;justify-content:center;margin-bottom:28px}
-.hero h1{font-size:clamp(27px,4vw,44px);margin:0 0 10px}
-.hero p{color:#ddd;max-width:600px;line-height:1.5}
+.hero{min-height:340px;padding:35px;border-radius:13px;background:linear-gradient(90deg,#000e 0%,#0008 55%,#0002 100%),linear-gradient(135deg,#444,#171717);background-size:cover;background-position:center;display:flex;flex-direction:column;justify-content:flex-end;margin-bottom:28px;transition:background-image .3s}
+.hero h1{font-size:clamp(28px,5vw,48px);max-width:650px;margin:0 0 10px;text-shadow:0 2px 8px #000}
+.hero p{color:white;max-width:550px;line-height:1.5;text-shadow:0 2px 8px #000}
 .section{margin:28px 0}
 .section h2{font-size:21px;margin-bottom:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:15px}
-.movie{background:transparent;padding:0;text-align:left;overflow:hidden;border-radius:9px;min-width:0}
+.grid{display:flex;gap:16px;overflow-x:auto;padding:12px 5px 20px;scroll-behavior:smooth;scrollbar-width:thin}
+.movie{flex:0 0 155px;background:transparent;padding:0;text-align:left;overflow:hidden;border-radius:9px;min-width:0}
 .movie img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#292932;border-radius:8px}
+.grid>.panel{flex:0 0 280px;min-width:0}
 .movie span{display:block;padding:8px 3px 4px;white-space:normal;font-size:14px}
 .movie:focus,.movie:hover{transform:scale(1.035);background:#292932}
 .missing{aspect-ratio:2/3;display:grid;place-items:center;background:#292932;color:#aaa}
@@ -43,7 +44,7 @@ main{padding:20px 4% 60px}
 #player video{width:100%;height:calc(100% - 65px);object-fit:contain}
 .playerbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px}
 footer{text-align:center;color:#888;padding:25px;font-size:12px}
-@media(max-width:650px){header{flex-wrap:wrap;gap:12px}.search{margin-left:0;width:100%}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.hero{min-height:190px}}
+@media(max-width:650px){header{flex-wrap:wrap;gap:12px}.search{margin-left:0;width:100%}.grid{gap:10px}.movie{flex-basis:125px}.hero{min-height:260px;padding:22px}}
 </style>
 </head>
 <body>
@@ -172,6 +173,20 @@ async function loadHome(){
       tmdb("/movie/popular"),
       tmdb("/tv/popular")
     ]);
+    const featured = trend.results.find(x=>x.backdrop_path) || movies.results.find(x=>x.backdrop_path);
+    if(featured){
+      const type = featured.media_type || "movie";
+      const title = featured.title || featured.name || "À découvrir";
+      document.querySelector(".hero").style.backgroundImage =
+        `linear-gradient(90deg,#000e 0%,#0008 55%,#0002 100%),url("https://image.tmdb.org/t/p/original${featured.backdrop_path}")`;
+      document.querySelector(".hero").innerHTML = `
+        <h1>${escapeHTML(title)}</h1>
+        <p>${escapeHTML(featured.overview || "Découvre ce programme sur MyStream.")}</p>
+        <div class="actions">
+          <button class="primary" data-open="${type}:${featured.id}">Plus d'informations</button>
+          <button data-page="favorites">♥ Mes favoris</button>
+        </div>`;
+    }
     renderGrid("trending",trend.results.slice(0,12));
     renderGrid("popularMovies",movies.results.slice(0,12).map(x=>({...x,media_type:"movie"})));
     renderGrid("popularShows",shows.results.slice(0,12).map(x=>({...x,media_type:"tv"})));
