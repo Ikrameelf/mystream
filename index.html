@@ -61,6 +61,189 @@ main{padding:24px 4% 60px;max-width:1800px;margin:auto}
 .playerbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px}
 footer{text-align:center;color:#888;padding:25px;font-size:12px}
 @media(max-width:650px){header{flex-wrap:wrap;gap:10px;padding:13px 4%}.logo{font-size:24px}nav{gap:5px}nav button{padding:9px 10px;font-size:13px}.search{margin-left:0;width:100%}.grid{gap:12px}.movie{flex-basis:132px}.hero{min-height:270px;padding:22px}.dialog{padding:17px}.dialog img{width:105px;margin-right:14px}}
+
+/* MYStream — refonte visuelle cinéma */
+:root{
+  --bg:#08090d;--panel:#141720;--red:#e83d52;--text:#f7f7fb;--muted:#a5a9b5;
+  --line:rgba(255,255,255,.10);--glass:rgba(13,15,22,.78);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body{
+  background:
+    radial-gradient(ellipse at 82% 0%,rgba(111,47,70,.20),transparent 34rem),
+    radial-gradient(ellipse at 8% 30%,rgba(39,64,100,.13),transparent 35rem),
+    #08090d;
+  color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  letter-spacing:-.012em;
+}
+header{
+  min-height:78px;padding:12px clamp(18px,4vw,64px);gap:clamp(16px,2.4vw,38px);
+  background:rgba(8,9,13,.82);backdrop-filter:blur(24px) saturate(150%);
+  border-bottom:1px solid rgba(255,255,255,.07);
+  box-shadow:0 12px 40px rgba(0,0,0,.18);
+}
+.logo{
+  display:flex;align-items:center;gap:10px;font-size:23px;letter-spacing:.11em;
+  color:#fff;text-shadow:none;margin:0;white-space:nowrap;
+}
+.logo:before{
+  content:"M";display:grid;place-items:center;width:34px;height:34px;border-radius:11px;
+  color:#fff;font-size:18px;font-weight:950;letter-spacing:-.08em;
+  background:linear-gradient(145deg,#ff6477,#b51d3b);
+  box-shadow:0 5px 22px rgba(232,61,82,.35);
+}
+nav{gap:5px;flex-wrap:nowrap}
+nav button{
+  background:transparent;color:#aeb1bd;padding:10px 14px;border-radius:10px;
+  font-size:13px;font-weight:650;white-space:nowrap;
+}
+nav button:hover{background:rgba(255,255,255,.07);color:#fff;transform:none}
+nav button.active{
+  background:rgba(255,255,255,.10);color:#fff;box-shadow:inset 0 -2px #f05268;
+}
+button{
+  border-radius:11px;font-weight:650;letter-spacing:-.01em;
+  transition:background .2s,border-color .2s,transform .2s,box-shadow .2s;
+}
+button:focus,input:focus{outline:2px solid #ff7b8b;outline-offset:3px}
+button:hover{transform:translateY(-2px)}
+.primary{
+  background:linear-gradient(135deg,#fa5269,#c62443);color:#fff;
+  box-shadow:0 8px 26px rgba(210,38,67,.28);
+}
+.primary:hover{background:linear-gradient(135deg,#ff7183,#d72b4d);box-shadow:0 12px 30px rgba(210,38,67,.38)}
+.search{
+  width:min(250px,25vw);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  border-radius:12px;padding:12px 15px;color:#fff;
+}
+.search::placeholder{color:#858a98}
+main{max-width:1760px;padding:28px clamp(18px,4vw,64px) 90px}
+.hero{
+  position:relative;isolation:isolate;min-height:clamp(440px,48vw,610px);
+  padding:clamp(28px,5vw,76px);border-radius:26px;
+  background-position:center 30%;background-size:cover;
+  border:1px solid rgba(255,255,255,.12);overflow:hidden;
+  box-shadow:0 28px 90px rgba(0,0,0,.48);
+  margin:8px 0 58px;
+}
+.hero:before{
+  content:"À LA UNE  /  SÉLECTION MYSTREAM";position:absolute;top:clamp(24px,4vw,54px);
+  left:clamp(28px,5vw,76px);font-size:10px;letter-spacing:.22em;font-weight:800;
+  color:#fff;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24);
+  border-radius:30px;padding:9px 13px;backdrop-filter:blur(10px);
+}
+.hero:after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(0deg,rgba(5,6,10,.94) 0%,rgba(5,6,10,.60) 36%,rgba(5,6,10,.04) 100%);
+}
+.hero h1{
+  font-size:clamp(42px,7vw,82px);line-height:.98;letter-spacing:-.065em;
+  font-weight:850;max-width:760px;margin:0 0 18px;text-wrap:balance;
+}
+.hero p{font-size:clamp(14px,1.35vw,17px);line-height:1.75;color:#e0e1e7;max-width:590px;margin:0 0 24px}
+.hero .actions{gap:12px}
+.hero .actions button{padding:14px 21px;border-radius:12px}
+.section{margin:0 0 48px}
+.section h2{
+  position:relative;font-size:clamp(19px,2vw,25px);letter-spacing:-.035em;
+  font-weight:780;margin:0 0 14px;padding-left:14px;
+}
+.section h2:before{
+  content:"";position:absolute;left:0;top:4px;bottom:4px;width:3px;border-radius:5px;
+  background:linear-gradient(#ff6579,#b41d3c);
+}
+.genre-heading h2{margin-bottom:0}
+.genre-bar{gap:8px;padding:14px 2px 20px;scrollbar-width:none}
+.genre-bar::-webkit-scrollbar,.grid::-webkit-scrollbar{display:none}
+.genre-chip{
+  border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.055);
+  color:#c5c7d0;border-radius:30px;padding:10px 16px;font-size:12px;font-weight:700;
+}
+.genre-chip.active,.genre-chip:hover{
+  background:#f04b63;border-color:#f04b63;color:white;box-shadow:0 5px 20px rgba(240,75,99,.22);
+}
+.grid{
+  gap:19px;padding:12px 3px 22px;scrollbar-width:none;
+}
+.movie{flex:0 0 clamp(145px,14vw,205px);border-radius:14px}
+.poster-wrap{
+  border-radius:14px;background:#171a22;box-shadow:0 9px 24px rgba(0,0,0,.25);
+  border:1px solid rgba(255,255,255,.07);
+}
+.movie img{border-radius:13px;aspect-ratio:2/3}
+.movie .poster-open{border-radius:13px}
+.movie .poster-open:hover img,.movie .poster-open:focus img{
+  transform:scale(1.045);filter:brightness(1.12);
+}
+.movie .movie-title{font-size:13px;line-height:1.4;padding:11px 3px 4px;color:#e8e9ef;font-weight:650}
+.movie .rating-chip{
+  left:9px;top:9px;padding:5px 8px;background:rgba(8,9,13,.82);
+  border:1px solid rgba(255,255,255,.17);backdrop-filter:blur(10px);
+}
+.movie .fav-chip{
+  right:9px;top:9px;width:35px;height:35px;background:rgba(8,9,13,.78);
+  border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(10px);
+}
+.movie .fav-chip:hover{background:#e83d52;border-color:#e83d52}
+.movie:focus-within{transform:translateY(-4px)}
+.panel{
+  background:linear-gradient(145deg,rgba(29,33,44,.94),rgba(17,19,27,.96));
+  border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:24px;
+  box-shadow:0 18px 50px rgba(0,0,0,.25);
+}
+.panel input{
+  background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.13);
+  border-radius:11px;padding:14px 15px;color:#fff;
+}
+.small{color:#9298a7;line-height:1.6}
+#modal{
+  background:rgba(3,4,8,.84);backdrop-filter:blur(18px);padding:clamp(10px,3vw,34px);
+}
+.dialog{
+  background:linear-gradient(145deg,#202430,#10131b 75%);border:1px solid rgba(255,255,255,.13);
+  border-radius:24px;padding:clamp(18px,3vw,34px);max-width:850px;
+  box-shadow:0 35px 100px rgba(0,0,0,.7);
+}
+.dialog img{width:clamp(115px,20vw,190px);border-radius:14px;margin:0 25px 18px 0}
+.dialog h2{font-size:clamp(25px,4vw,38px);letter-spacing:-.045em;line-height:1.05}
+.dialog>button:first-child{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.detail-meta{color:#b8bdca;line-height:1.8}
+.detail-cast{color:#c9ccd5;line-height:1.8}
+.trailer-frame{border-radius:16px;box-shadow:0 15px 40px rgba(0,0,0,.4)}
+#player{background:#05060a;padding:clamp(10px,2vw,24px)}
+.playerbar{padding:10px 4px 16px}
+.playerbar strong{font-size:18px}
+footer{color:#686e7c;padding:35px 18px 45px;line-height:1.8}
+@media(max-width:900px){
+  header{flex-wrap:wrap}
+  nav{order:3;width:100%;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+  .search{margin-left:auto}
+}
+@media(max-width:650px){
+  header{gap:9px;padding:12px 16px}
+  .logo{font-size:19px}
+  .logo:before{width:30px;height:30px}
+  nav{gap:3px}
+  nav button{padding:9px 11px;font-size:12px}
+  .search{width:100%;margin:0}
+  main{padding:16px 16px 65px}
+  .hero{min-height:430px;padding:25px 22px;border-radius:20px;margin:4px 0 42px;background-position:58% center}
+  .hero:before{left:22px;top:22px;font-size:9px}
+  .hero h1{font-size:clamp(39px,12vw,58px);max-width:95%}
+  .hero p{font-size:14px;line-height:1.65}
+  .hero .actions button{padding:12px 14px;font-size:12px}
+  .section{margin-bottom:36px}
+  .grid{gap:13px}
+  .movie{flex-basis:138px}
+  .movie .movie-title{font-size:12px}
+  .dialog{padding:17px;border-radius:18px}
+  .dialog img{width:105px;margin-right:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
 </style>
 </head>
 <body>
