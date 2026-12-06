@@ -27,6 +27,11 @@ main{padding:24px 4% 60px;max-width:1800px;margin:auto}
 .hero p{color:white;max-width:570px;line-height:1.55;text-shadow:0 2px 8px #000}
 .section{margin:34px 0}
 .section h2{font-size:22px;letter-spacing:.2px;margin:0 0 12px;padding-left:2px}
+.genre-bar{display:flex;gap:9px;overflow-x:auto;padding:5px 2px 15px;scrollbar-width:thin}
+.genre-chip{white-space:nowrap;border:1px solid #ffffff25;background:#1d1d26;border-radius:22px;padding:9px 15px;font-size:13px}
+.genre-chip.active,.genre-chip:hover{background:var(--red);border-color:var(--red)}
+.genre-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
 .grid{display:flex;gap:17px;overflow-x:auto;padding:12px 5px 22px;scroll-behavior:smooth;scrollbar-width:thin}
 .movie{position:relative;flex:0 0 165px;min-width:0;background:transparent;padding:0;text-align:left;overflow:visible;border-radius:11px}
 .poster-wrap{position:relative;display:block;border-radius:11px;overflow:hidden;background:#222}
@@ -244,11 +249,31 @@ async function showPage(page){
     renderGrid("favGrid",fav);return;
   }
   const type=page==="movies"?"movie":"tv";
-  content.innerHTML=`<section class="section"><h2>${page==="movies"?"Films populaires":"Séries populaires"}</h2><div id="pageGrid" class="grid"></div></section>`;
+  const label=type==="movie"?"Films":"Séries";
+  content.innerHTML='<section class="section"><div class="genre-heading"><h2>'+label+' à découvrir</h2><span class="small">Choisis une catégorie</span></div><div id="genreBar" class="genre-bar"></div><div id="genreResults"><h2>Les plus populaires</h2><div id="pageGrid" class="grid"></div></div></section>';
   try{
-    const data=await tmdb("/"+type+"/popular");
-    renderGrid("pageGrid",data.results.map(x=>({...x,media_type:type})));
-  }catch(e){content.innerHTML=`<div class="panel">Erreur de chargement : ${escapeHTML(e.message)}</div>`;}
+    const [genreData,popular]=await Promise.all([tmdb("/genre/"+type+"/list"),tmdb("/"+type+"/popular")]);
+    const preferred=type==="movie"?["Action","Comédie","Horreur","Romance","Documentaire","Animation","Aventure","Science-Fiction","Thriller"]:
+      ["Action & Adventure","Comédie","Crime","Documentaire","Drame","Familial","Mystère","Science-Fiction & Fantastique"];
+    const genres=genreData.genres||[];
+    const ordered=preferred.map(name=>genres.find(g=>g.name.toLowerCase()===name.toLowerCase())).filter(Boolean);
+    genres.forEach(g=>{if(!ordered.some(x=>x.id===g.id))ordered.push(g);});
+    $("genreBar").innerHTML=ordered.map(g=>'<button class="genre-chip" data-genre="'+g.id+'" data-kind="'+type+'">'+escapeHTML(g.name)+'</button>').join("");
+    renderGrid("pageGrid",popular.results.map(x=>({...x,media_type:type})));
+    const first=$("genreBar").querySelector("[data-genre]");
+    if(first) first.classList.add("active");
+    $("genreBar").addEventListener("click",async ev=>{
+      const chip=ev.target.closest("[data-genre]");
+      if(!chip)return;
+      $("genreBar").querySelectorAll(".genre-chip").forEach(b=>b.classList.toggle("active",b===chip));
+      $("genreResults").innerHTML='<h2>'+escapeHTML(chip.textContent)+'</h2><div class="small">Chargement des titres...</div>';
+      try{
+        const results=await tmdb("/discover/"+type+"?with_genres="+chip.dataset.genre+"&sort_by=popularity.desc");
+        $("genreResults").innerHTML='<h2>'+escapeHTML(chip.textContent)+'</h2><div id="pageGrid" class="grid"></div>';
+        renderGrid("pageGrid",(results.results||[]).map(x=>({...x,media_type:type})));
+      }catch(err){$("genreResults").innerHTML='<p class="small">Impossible de charger cette catégorie : '+escapeHTML(err.message)+'</p>';}
+    });
+  }catch(e){content.innerHTML='<div class="panel">Erreur de chargement : '+escapeHTML(e.message)+'</div>';}
 }
 
 function renderStreams(){
