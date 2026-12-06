@@ -3,292 +3,352 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MyStream</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 <style>
+:root{--bg:#101014;--panel:#1d1d25;--red:#e50914;--text:#fff;--muted:#aaa}
 *{box-sizing:border-box}
-body{margin:0;background:#101014;color:white;font-family:Arial,sans-serif}
-header{padding:18px 5%;background:#17171f;position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.logo{font-size:27px;font-weight:bold;color:#e50914}
-nav{display:flex;gap:16px;flex-wrap:wrap}
-nav button{background:none;color:white;padding:8px}
-button{border:0;border-radius:7px;padding:10px 14px;background:#e50914;color:white;font-weight:bold;cursor:pointer}
-input{background:#24242e;border:1px solid #444;color:white;border-radius:7px;padding:12px;width:100%;margin:5px 0}
-main{padding:22px 5%;max-width:1400px;margin:auto}
-h2{margin-top:30px}
-.hero{padding:45px 25px;border-radius:13px;background:linear-gradient(90deg,#181820,#34303b);margin-bottom:25px}
-.hero h2{font-size:30px;margin:0 0 10px}
-.row{display:flex;overflow-x:auto;gap:13px;padding:10px 0 20px}
-.movie{flex:0 0 145px;cursor:pointer}
-.movie img{width:145px;height:215px;object-fit:cover;border-radius:9px;background:#292932}
-.movie p{font-size:14px;margin:7px 0}
-.movie small{color:#aaa}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:15px}
-.grid .movie{min-width:0}
-.grid .movie img{width:100%;height:auto;aspect-ratio:2/3}
-#searchResults{display:none}
-.panel{background:#20202a;border-radius:10px;padding:16px;margin:15px 0}
-.modal{display:none;position:fixed;inset:0;background:#000e;z-index:10;overflow:auto;padding:20px}
-.modalbox{max-width:700px;margin:30px auto;background:#20202a;border-radius:12px;padding:20px}
-.modalbox img{width:130px;float:left;margin:0 18px 12px 0;border-radius:8px}
-.close{float:right;background:#555}
-video{width:100%;max-height:55vh;background:black;border-radius:10px;margin-top:12px}
-.muted{color:#aaa;font-size:13px}
-footer{text-align:center;color:#aaa;padding:25px;font-size:12px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{display:flex;align-items:center;gap:25px;padding:18px 4%;background:#09090d;position:sticky;top:0;z-index:5}
+.logo{font-size:27px;font-weight:900;color:var(--red);margin-right:15px}
+nav{display:flex;gap:10px;flex-wrap:wrap}
+button,input{font:inherit}
+button{border:0;cursor:pointer;color:white;background:#292932;padding:11px 16px;border-radius:7px}
+button:focus,input:focus{outline:3px solid white;outline-offset:3px}
+button:hover{background:#444}
+nav button.active,.primary{background:var(--red)}
+.search{margin-left:auto;width:min(240px,35vw);background:#25252d;color:white;border:1px solid #555;padding:11px;border-radius:7px}
+main{padding:20px 4% 60px}
+.hero{min-height:230px;padding:35px 28px;border-radius:13px;background:linear-gradient(90deg,#181820 20%,#181820bb),linear-gradient(135deg,#444,#171717);display:flex;flex-direction:column;justify-content:center;margin-bottom:28px}
+.hero h1{font-size:clamp(27px,4vw,44px);margin:0 0 10px}
+.hero p{color:#ddd;max-width:600px;line-height:1.5}
+.section{margin:28px 0}
+.section h2{font-size:21px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:15px}
+.movie{background:transparent;padding:0;text-align:left;overflow:hidden;border-radius:9px;min-width:0}
+.movie img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#292932;border-radius:8px}
+.movie span{display:block;padding:8px 3px 4px;white-space:normal;font-size:14px}
+.movie:focus,.movie:hover{transform:scale(1.035);background:#292932}
+.missing{aspect-ratio:2/3;display:grid;place-items:center;background:#292932;color:#aaa}
+.panel{background:var(--panel);padding:18px;border-radius:10px;margin:18px 0}
+.panel input{background:#101014;color:white;border:1px solid #555;border-radius:6px;padding:12px;width:100%;margin:7px 0}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.small{color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+#modal{position:fixed;inset:0;background:#000d;z-index:10;display:grid;place-items:center;padding:18px}
+.dialog{background:#20202a;border-radius:12px;padding:22px;max-width:560px;width:100%;max-height:90vh;overflow:auto}
+.dialog img{width:110px;float:left;margin:0 18px 12px 0;border-radius:7px}
+#player{position:fixed;inset:0;background:#000;z-index:20;display:flex;flex-direction:column;padding:15px}
+#player video{width:100%;height:calc(100% - 65px);object-fit:contain}
+.playerbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px}
+footer{text-align:center;color:#888;padding:25px;font-size:12px}
+@media(max-width:650px){header{flex-wrap:wrap;gap:12px}.search{margin-left:0;width:100%}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.hero{min-height:190px}}
 </style>
 </head>
 <body>
-
 <header>
-<div class="logo">MyStream</div>
-<nav>
-<button onclick="home()">Accueil</button>
-<button onclick="loadCategory('movie')">Films</button>
-<button onclick="loadCategory('tv')">Séries</button>
-</nav>
+  <div class="logo">MYSTREAM</div>
+  <nav>
+    <button class="active" data-page="home">Accueil</button>
+    <button data-page="movies">Films</button>
+    <button data-page="shows">Séries</button>
+    <button data-page="favorites">Favoris ♥</button>
+    <button data-page="library">Ma bibliothèque</button>
+  </nav>
+  <input id="search" class="search" placeholder="Rechercher..." aria-label="Rechercher">
 </header>
 
 <main>
-<div class="hero">
-<h2>Bienvenue sur MyStream</h2>
-<p>Ton cinéma personnel, à la maison.</p>
-<input id="search" placeholder="Rechercher un film ou une série..." onkeydown="if(event.key==='Enter')searchMedia()">
-<button onclick="searchMedia()">Rechercher</button>
-</div>
+  <section class="hero">
+    <h1>Bienvenue sur MyStream</h1>
+    <p>Retrouve tes films et séries préférés au même endroit.</p>
+    <div class="actions">
+      <button class="primary" data-page="movies">Découvrir les films</button>
+      <button data-page="library">Mes vidéos</button>
+    </div>
+  </section>
 
-<section class="panel" id="setup">
-<h3>Connexion TMDB</h3>
-<p class="muted">Entre ta clé API v3 TMDB. Elle sera enregistrée uniquement dans ce navigateur.</p>
-<input id="apiKey" type="password" placeholder="Ta clé API v3">
-<button onclick="saveKey()">Connecter TMDB</button>
-<p id="status" class="muted"></p>
-</section>
-
-<section id="searchResults">
-<h2>Résultats de recherche</h2>
-<div class="grid" id="results"></div>
-</section>
-
-<section id="homeSections">
-<h2>À la une</h2>
-<div class="row" id="trending"></div>
-<h2>Films populaires</h2>
-<div class="row" id="movies"></div>
-<h2>Séries populaires</h2>
-<div class="row" id="shows"></div>
-</section>
-
-<section id="categorySection" style="display:none">
-<h2 id="categoryTitle"></h2>
-<div class="grid" id="categoryResults"></div>
-</section>
-
-<h2>Ma bibliothèque vidéo</h2>
-<div class="panel">
-<input id="streamName" placeholder="Nom de la vidéo">
-<input id="streamUrl" placeholder="Adresse du flux M3U8">
-<button onclick="addStream()">Ajouter</button>
-<div id="streams"></div>
-<video id="player" controls playsinline></video>
-</div>
-
-<h2>À propos</h2>
-<p class="muted">Ce produit utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB.</p>
+  <div id="content">
+    <section class="section"><h2>Tendances</h2><div id="trending" class="grid"></div></section>
+    <section class="section"><h2>Films populaires</h2><div id="popularMovies" class="grid"></div></section>
+    <section class="section"><h2>Séries populaires</h2><div id="popularShows" class="grid"></div></section>
+  </div>
 </main>
 
-<div class="modal" id="detailModal">
-<div class="modalbox">
-<button class="close" onclick="closeModal()">Fermer</button>
-<div id="detail"></div>
-<div style="clear:both"></div>
-</div>
+<div id="modal" class="hidden">
+  <div class="dialog">
+    <button id="closeModal">✕ Fermer</button>
+    <div id="details" style="margin-top:18px"></div>
+  </div>
 </div>
 
-<footer>MyStream · Données et images fournies par TMDB</footer>
+<div id="player" class="hidden">
+  <div class="playerbar">
+    <strong id="playingTitle">Lecture</strong>
+    <button id="closePlayer">✕ Fermer</button>
+  </div>
+  <video id="video" controls autoplay playsinline></video>
+  <p id="playerMessage" class="small"></p>
+</div>
 
-<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<footer>
+  MyStream — Les affiches et informations de films proviennent de TMDB.
+  <br>Ce produit utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB.
+</footer>
+
 <script>
-const API="https://api.themoviedb.org/3";
-const IMG="https://image.tmdb.org/t/p/w500";
-let key=localStorage.getItem("mystream_tmdb_key")||"";
-let hls=null;
-let streams=JSON.parse(localStorage.getItem("mystream_streams")||"[]");
+const $ = id => document.getElementById(id);
+const API = "https://api.themoviedb.org/3";
+const IMG = "https://image.tmdb.org/t/p/w500";
+let apiKey = localStorage.getItem("mystream_tmdb_key") || "";
+let currentPage = "home";
+let currentItems = [];
+let hls = null;
 
-document.getElementById("apiKey").value=key;
-if(key)startApp();
-renderStreams();
-
-function saveKey(){
- const value=document.getElementById("apiKey").value.trim();
- if(!value){alert("Entre ta clé API v3.");return;}
- key=value;
- localStorage.setItem("mystream_tmdb_key",key);
- startApp();
-}
-
-async function api(path){
- const response=await fetch(API+path+(path.includes("?")?"&":"?")+"api_key="+encodeURIComponent(key)+"&language=fr-FR");
- if(!response.ok)throw new Error("Erreur TMDB : "+response.status);
- return response.json();
-}
-
-function startApp(){
- document.getElementById("status").textContent="Connexion à TMDB...";
- home();
-}
-
-function poster(item){
- return item.poster_path?IMG+item.poster_path:"";
-}
-
-function makeCard(item){
- const name=item.title||item.name||"Sans titre";
- const card=document.createElement("div");
- card.className="movie";
- const image=document.createElement("img");
- image.loading="lazy";
- image.alt=name;
- image.src=poster(item)||"";
- const title=document.createElement("p");
- title.textContent=name;
- const note=document.createElement("small");
- note.textContent=item.vote_average?"★ "+item.vote_average.toFixed(1):"";
- card.append(image,title,note);
- card.onclick=()=>details(item);
- return card;
-}
-
-function displayItems(id,items){
- const box=document.getElementById(id);
- box.replaceChildren();
- items.forEach(item=>box.appendChild(makeCard(item)));
-}
-
-async function home(){
- if(!key)return;
- document.getElementById("homeSections").style.display="block";
- document.getElementById("categorySection").style.display="none";
- document.getElementById("searchResults").style.display="none";
- try{
-  const [trend,movies,shows]=await Promise.all([
-   api("/trending/all/week"),
-   api("/movie/popular"),
-   api("/tv/popular")
-  ]);
-  displayItems("trending",trend.results);
-  displayItems("movies",movies.results);
-  displayItems("shows",shows.results);
-  document.getElementById("status").textContent="TMDB connecté !";
- }catch(e){
-  document.getElementById("status").textContent=e.message+" Vérifie ta clé API.";
- }
-}
-
-async function loadCategory(type){
- if(!key)return;
- document.getElementById("homeSections").style.display="none";
- document.getElementById("searchResults").style.display="none";
- document.getElementById("categorySection").style.display="block";
- document.getElementById("categoryTitle").textContent=type==="movie"?"Films populaires":"Séries populaires";
- try{
-  const data=await api("/"+type+"/popular");
-  displayItems("categoryResults",data.results);
- }catch(e){alert(e.message);}
-}
-
-async function searchMedia(){
- if(!key){alert("Connecte d'abord TMDB.");return;}
- const query=document.getElementById("search").value.trim();
- if(!query)return;
- try{
-  const data=await api("/search/multi?query="+encodeURIComponent(query));
-  const results=data.results.filter(x=>x.media_type==="movie"||x.media_type==="tv");
-  document.getElementById("homeSections").style.display="none";
-  document.getElementById("categorySection").style.display="none";
-  document.getElementById("searchResults").style.display="block";
-  displayItems("results",results);
- }catch(e){alert(e.message);}
-}
-
-async function details(item){
- const type=item.media_type|| (item.title?"movie":"tv");
- const id=item.id;
- try{
-  const info=await api("/"+type+"/"+id);
-  const box=document.getElementById("detail");
-  box.replaceChildren();
-  if(info.poster_path){
-   const img=document.createElement("img");
-   img.src=IMG+info.poster_path;
-   img.alt="";
-   box.appendChild(img);
+function getKey(){
+  if(!apiKey){
+    apiKey = prompt("Entre ta clé API TMDB v3 :") || "";
+    if(apiKey){
+      localStorage.setItem("mystream_tmdb_key",apiKey.trim());
+      apiKey = apiKey.trim();
+    }
   }
-  const title=document.createElement("h2");
-  title.textContent=info.title||info.name||"";
-  const overview=document.createElement("p");
-  overview.textContent=info.overview||"Aucun résumé disponible.";
-  const rating=document.createElement("p");
-  rating.textContent="Note : "+(info.vote_average?info.vote_average.toFixed(1)+"/10":"Non disponible");
-  const date=document.createElement("p");
-  date.textContent="Date : "+(info.release_date||info.first_air_date||"Non renseignée");
-  box.append(title,rating,date,overview);
-  document.getElementById("detailModal").style.display="block";
- }catch(e){alert(e.message);}
+  return apiKey;
 }
 
-function closeModal(){
- document.getElementById("detailModal").style.display="none";
+async function tmdb(path){
+  const key = getKey();
+  if(!key) throw new Error("Clé TMDB manquante.");
+  const response = await fetch(API + path + (path.includes("?") ? "&" : "?") +
+    "api_key=" + encodeURIComponent(key) + "&language=fr-FR");
+  if(!response.ok) throw new Error("Erreur TMDB : " + response.status);
+  return response.json();
 }
 
-function addStream(){
- const name=document.getElementById("streamName").value.trim();
- const url=document.getElementById("streamUrl").value.trim();
- if(!name||!url){alert("Remplis les deux champs.");return;}
- if(!/^https?:\/\//i.test(url)){alert("Adresse invalide.");return;}
- streams.push({name,url});
- localStorage.setItem("mystream_streams",JSON.stringify(streams));
- document.getElementById("streamName").value="";
- document.getElementById("streamUrl").value="";
- renderStreams();
+function favorites(){
+  return JSON.parse(localStorage.getItem("mystream_favorites") || "[]");
+}
+function streams(){
+  return JSON.parse(localStorage.getItem("mystream_streams") || "[]");
+}
+function saveStreams(list){
+  localStorage.setItem("mystream_streams",JSON.stringify(list));
+}
+function isFavorite(item){
+  return favorites().some(x=>x.id===item.id && x.media_type===item.media_type);
+}
+function toggleFavorite(item){
+  let list=favorites();
+  if(isFavorite(item)){
+    list=list.filter(x=>!(x.id===item.id && x.media_type===item.media_type));
+  }else{
+    list.push({id:item.id,media_type:item.media_type,title:item.title||item.name,poster_path:item.poster_path});
+  }
+  localStorage.setItem("mystream_favorites",JSON.stringify(list));
+  showPage(currentPage);
+}
+
+function card(item){
+  const type=item.media_type || (item.title ? "movie" : "tv");
+  const title=item.title || item.name || "Sans titre";
+  const poster=item.poster_path ? IMG+item.poster_path : "";
+  return `<button class="movie" data-open="${type}:${item.id}" aria-label="${escapeHTML(title)}">
+    ${poster ? `<img src="${poster}" alt="" loading="lazy">` : `<div class="missing">Affiche indisponible</div>`}
+    <span>${escapeHTML(title)}</span>
+  </button>`;
+}
+function escapeHTML(s){
+  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function renderGrid(target,items){
+  $(target).innerHTML=items.map(card).join("") || "<p>Aucun résultat.</p>";
+}
+
+async function loadHome(){
+  try{
+    const [trend,movies,shows]=await Promise.all([
+      tmdb("/trending/all/week"),
+      tmdb("/movie/popular"),
+      tmdb("/tv/popular")
+    ]);
+    renderGrid("trending",trend.results.slice(0,12));
+    renderGrid("popularMovies",movies.results.slice(0,12).map(x=>({...x,media_type:"movie"})));
+    renderGrid("popularShows",shows.results.slice(0,12).map(x=>({...x,media_type:"tv"})));
+  }catch(e){
+    $("content").innerHTML=`<div class="panel">Impossible de charger TMDB. Vérifie ta clé API et ta connexion.<br><br>${escapeHTML(e.message)}<div class="actions"><button id="retry">Réessayer</button></div></div>`;
+    $("retry")?.addEventListener("click",loadHome);
+  }
+}
+
+async function showPage(page){
+  currentPage=page;
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  const content=$("content");
+  content.innerHTML="";
+  if(page==="home"){content.innerHTML='<section class="section"><h2>Tendances</h2><div id="trending" class="grid"></div></section><section class="section"><h2>Films populaires</h2><div id="popularMovies" class="grid"></div></section><section class="section"><h2>Séries populaires</h2><div id="popularShows" class="grid"></div></section>';await loadHome();return;}
+  if(page==="library"){
+    content.innerHTML=`<section class="section"><h2>Ma bibliothèque vidéo</h2>
+      <div class="panel">
+        <p>Ajoute ici tes liens vidéo M3U8 autorisés.</p>
+        <input id="streamTitle" placeholder="Nom de la vidéo">
+        <input id="streamUrl" placeholder="Adresse du flux .m3u8">
+        <div class="actions"><button class="primary" id="addStream">Ajouter à ma bibliothèque</button></div>
+        <p class="small">Les liens sont enregistrés uniquement dans ce navigateur.</p>
+      </div>
+      <div id="streamList" class="grid"></div></section>`;
+    renderStreams();
+    $("addStream").onclick=()=>{
+      const title=$("streamTitle").value.trim();
+      const url=$("streamUrl").value.trim();
+      if(!title||!/^https?:\/\//i.test(url)){alert("Indique un nom et une adresse http(s) valide.");return;}
+      const list=streams();list.push({id:Date.now(),title,url});
+      saveStreams(list);$("streamTitle").value="";$("streamUrl").value="";renderStreams();
+    };
+    return;
+  }
+  if(page==="favorites"){
+    const fav=favorites().map(x=>({...x,media_type:x.media_type||"movie"}));
+    content.innerHTML='<section class="section"><h2>Mes favoris</h2><div id="favGrid" class="grid"></div></section>';
+    renderGrid("favGrid",fav);return;
+  }
+  const type=page==="movies"?"movie":"tv";
+  content.innerHTML=`<section class="section"><h2>${page==="movies"?"Films populaires":"Séries populaires"}</h2><div id="pageGrid" class="grid"></div></section>`;
+  try{
+    const data=await tmdb("/"+type+"/popular");
+    renderGrid("pageGrid",data.results.map(x=>({...x,media_type:type})));
+  }catch(e){content.innerHTML=`<div class="panel">Erreur de chargement : ${escapeHTML(e.message)}</div>`;}
 }
 
 function renderStreams(){
- const box=document.getElementById("streams");
- box.replaceChildren();
- streams.forEach((s,i)=>{
-  const line=document.createElement("p");
-  const play=document.createElement("button");
-  play.textContent="Lire";
-  play.onclick=()=>playStream(s);
-  const del=document.createElement("button");
-  del.textContent="Supprimer";
-  del.style.background="#555";
-  del.onclick=()=>{
-   streams.splice(i,1);
-   localStorage.setItem("mystream_streams",JSON.stringify(streams));
-   renderStreams();
-  };
-  line.append(document.createTextNode(s.name+" "),play,del);
-  box.appendChild(line);
- });
+  const list=streams();
+  $("streamList").innerHTML=list.map(s=>`<div class="panel">
+    <strong>${escapeHTML(s.title)}</strong>
+    <div class="actions">
+      <button class="primary" data-play="${s.id}">▶ Lire</button>
+      <button data-delete="${s.id}">Supprimer</button>
+    </div></div>`).join("") || "<p>Aucune vidéo ajoutée pour le moment.</p>";
 }
 
-function playStream(s){
- const video=document.getElementById("player");
- if(hls){hls.destroy();hls=null;}
- video.pause();
- video.removeAttribute("src");
- video.load();
- if(video.canPlayType("application/vnd.apple.mpegurl")){
-  video.src=s.url;
-  video.play().catch(()=>{});
- }else if(window.Hls&&Hls.isSupported()){
-  hls=new Hls();
-  hls.loadSource(s.url);
-  hls.attachMedia(video);
-  hls.on(Hls.Events.MANIFEST_PARSED,()=>video.play().catch(()=>{}));
- }else alert("Ce navigateur ne prend pas en charge ce flux.");
+async function openDetails(type,id){
+  $("modal").classList.remove("hidden");
+  $("details").innerHTML="<p>Chargement...</p>";
+  try{
+    const item=await tmdb("/"+type+"/"+id);
+    item.media_type=type;
+    const title=item.title||item.name;
+    const overview=item.overview||"Aucun résumé disponible.";
+    const date=item.release_date||item.first_air_date||"";
+    $("details").innerHTML=`
+      ${item.poster_path?`<img src="${IMG+item.poster_path}" alt="">`:""}
+      <h2>${escapeHTML(title)}</h2>
+      <p>${escapeHTML(date)} ${item.vote_average?" • ★ "+item.vote_average.toFixed(1)+"/10":""}</p>
+      <p>${escapeHTML(overview)}</p>
+      <div style="clear:both"></div>
+      <div class="actions">
+        <button class="primary" id="detailFavorite">${isFavorite(item)?"♥ Retirer des favoris":"♡ Ajouter aux favoris"}</button>
+        <button id="detailClose">Fermer</button>
+      </div>
+      <p class="small">Les informations TMDB ne contiennent pas de flux vidéo. Pour lire un programme, ajoute ton propre lien M3U8 dans Ma bibliothèque.</p>`;
+    $("detailFavorite").onclick=()=>{toggleFavorite(item);$("detailFavorite").textContent=isFavorite(item)?"♥ Retirer des favoris":"♡ Ajouter aux favoris";};
+    $("detailClose").onclick=closeModal;
+    setTimeout(()=>$("detailFavorite")?.focus(),50);
+  }catch(e){$("details").textContent="Impossible de charger cette fiche : "+e.message;}
 }
+function closeModal(){$("modal").classList.add("hidden");}
+
+function playStream(stream){
+  const video=$("video");
+  stopPlayer();
+  $("player").classList.remove("hidden");
+  $("playingTitle").textContent=stream.title;
+  $("playerMessage").textContent="";
+  if(video.canPlayType("application/vnd.apple.mpegurl")){
+    video.src=stream.url;
+    video.play().catch(()=>{$("playerMessage").textContent="Appuie sur Lecture pour démarrer.";});
+  }else if(window.Hls && Hls.isSupported()){
+    hls=new Hls();
+    hls.loadSource(stream.url);
+    hls.attachMedia(video);
+    hls.on(Hls.Events.MANIFEST_PARSED,()=>video.play().catch(()=>{}));
+    hls.on(Hls.Events.ERROR,(event,data)=>{
+      if(data.fatal)$("playerMessage").textContent="Lecture impossible. Le flux peut être indisponible ou bloqué par le serveur.";
+    });
+  }else{
+    $("playerMessage").textContent="Ce navigateur ne prend pas en charge ce flux.";
+  }
+}
+function stopPlayer(){
+  const video=$("video");
+  if(hls){hls.destroy();hls=null;}
+  video.pause();video.removeAttribute("src");video.load();
+}
+function closePlayer(){stopPlayer();$("player").classList.add("hidden");}
+
+document.addEventListener("click",e=>{
+  const page=e.target.closest("[data-page]");
+  if(page){showPage(page.dataset.page);return;}
+  const open=e.target.closest("[data-open]");
+  if(open){const [type,id]=open.dataset.open.split(":");openDetails(type,id);return;}
+  const play=e.target.closest("[data-play]");
+  if(play){const s=streams().find(x=>String(x.id)===play.dataset.play);if(s)playStream(s);return;}
+  const del=e.target.closest("[data-delete]");
+  if(del){saveStreams(streams().filter(x=>String(x.id)!==del.dataset.delete));renderStreams();}
+});
+$("closeModal").onclick=closeModal;
+$("closePlayer").onclick=closePlayer;
+
+$("search").addEventListener("keydown",async e=>{
+  if(e.key==="Enter"){
+    const q=e.target.value.trim();if(!q)return;
+    try{
+      const data=await tmdb("/search/multi?query="+encodeURIComponent(q));
+      currentPage="search";
+      $("content").innerHTML='<section class="section"><h2>Résultats de recherche</h2><div id="searchGrid" class="grid"></div></section>';
+      renderGrid("searchGrid",data.results.filter(x=>x.media_type==="movie"||x.media_type==="tv"));
+    }catch(err){alert("Recherche impossible : "+err.message);}
+  }
+});
+
+/* Navigation à la télécommande : flèches, OK et Retour */
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"||e.key==="Backspace"){
+    if(!$("player").classList.contains("hidden")){closePlayer();e.preventDefault();return;}
+    if(!$("modal").classList.contains("hidden")){closeModal();e.preventDefault();return;}
+  }
+  if(!$("player").classList.contains("hidden"))return;
+  if(!$("modal").classList.contains("hidden"))return;
+
+  const keys=["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"];
+  if(!keys.includes(e.key))return;
+  const active=document.activeElement;
+  if(active && ["INPUT","TEXTAREA"].includes(active.tagName))return;
+
+  const candidates=[...document.querySelectorAll("button:not(:disabled),input:not(:disabled)")]
+    .filter(el=>el.offsetWidth>0 && el.offsetHeight>0);
+  if(!candidates.length)return;
+  const current=candidates.includes(active)?active:null;
+  if(!current){candidates[0].focus();e.preventDefault();return;}
+
+  const a=current.getBoundingClientRect();
+  const ac={x:a.left+a.width/2,y:a.top+a.height/2};
+  let best=null,bestScore=Infinity;
+  for(const el of candidates){
+    if(el===current)continue;
+    const r=el.getBoundingClientRect();
+    const p={x:r.left+r.width/2,y:r.top+r.height/2};
+    const dx=p.x-ac.x,dy=p.y-ac.y;
+    const primary=e.key==="ArrowRight"?dx:e.key==="ArrowLeft"?-dx:e.key==="ArrowDown"?dy:-dy;
+    if(primary<=2)continue;
+    const secondary=Math.abs(e.key==="ArrowLeft"||e.key==="ArrowRight"?dy:dx);
+    const score=primary+secondary*2.2;
+    if(score<bestScore){bestScore=score;best=el;}
+  }
+  if(best){best.focus();best.scrollIntoView({block:"nearest",inline:"nearest",behavior:"smooth"});}
+  e.preventDefault();
+});
+
+showPage("home");
 </script>
 </body>
 </html>
