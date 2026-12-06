@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyStream</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101014;color:white;font-family:Arial,sans-serif}
+header{padding:25px 20px;background:#191923}
+h1{color:#e50914;margin:0;font-size:30px}
+header p{color:#aaa;margin-bottom:0}
+main{padding:20px;max-width:900px;margin:auto}
+input{width:100%;padding:14px;margin:7px 0;background:#24242e;border:1px solid #444;border-radius:8px;color:white}
+button{padding:13px 18px;background:#e50914;color:white;border:0;border-radius:8px;font-weight:bold;cursor:pointer;margin:6px 4px 6px 0}
+.secondary{background:#444}
+#player{width:100%;max-height:55vh;background:black;border-radius:10px;margin-top:15px}
+.card{background:#20202a;padding:14px;border-radius:10px;margin:10px 0}
+.card strong{display:block;margin-bottom:8px}
+.small{color:#aaa;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>MyStream</h1>
+<p>Ta vidéothèque personnelle</p>
+</header>
+<main>
+<h2>Ajouter une vidéo</h2>
+<input id="name" placeholder="Nom du film ou de la chaîne">
+<input id="url" placeholder="Adresse du flux .m3u8">
+<button onclick="addVideo()">Ajouter à ma bibliothèque</button>
+
+<h2>Ma bibliothèque</h2>
+<div id="library"></div>
+
+<h2 id="now">Lecteur vidéo</h2>
+<video id="player" controls playsinline></video>
+<p class="small">Les adresses doivent pointer vers des flux que tu es autorisé à utiliser.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<script>
+const storageKey="mystream-videos";
+let videos=JSON.parse(localStorage.getItem(storageKey)||"[]");
+let hls=null;
+
+function save(){
+ localStorage.setItem(storageKey,JSON.stringify(videos));
+ render();
+}
+
+function addVideo(){
+ const name=document.getElementById("name").value.trim();
+ const url=document.getElementById("url").value.trim();
+ if(!name||!url){alert("Remplis le nom et l'adresse du flux.");return;}
+ if(!/^https?:\/\//i.test(url)){alert("L'adresse doit commencer par http:// ou https://");return;}
+ videos.push({name,url});
+ document.getElementById("name").value="";
+ document.getElementById("url").value="";
+ save();
+}
+
+function render(){
+ const box=document.getElementById("library");
+ box.innerHTML="";
+ if(!videos.length){box.innerHTML="<p class='small'>Ta bibliothèque est vide. Ajoute ton premier flux !</p>";return;}
+ videos.forEach((v,i)=>{
+  const card=document.createElement("div");
+  card.className="card";
+  const title=document.createElement("strong");
+  title.textContent=v.name;
+  const play=document.createElement("button");
+  play.textContent="Lire";
+  play.onclick=()=>playVideo(v);
+  const del=document.createElement("button");
+  del.textContent="Supprimer";
+  del.className="secondary";
+  del.onclick=()=>{videos.splice(i,1);save();};
+  card.append(title,play,del);
+  box.appendChild(card);
+ });
+}
+
+function playVideo(v){
+ const video=document.getElementById("player");
+ document.getElementById("now").textContent="Lecture : "+v.name;
+ if(hls){hls.destroy();hls=null;}
+ video.pause();
+ video.removeAttribute("src");
+ video.load();
+
+ if(video.canPlayType("application/vnd.apple.mpegurl")){
+  video.src=v.url;
+  video.play().catch(()=>{});
+ }else if(window.Hls && Hls.isSupported()){
+  hls=new Hls();
+  hls.loadSource(v.url);
+  hls.attachMedia(video);
+  hls.on(Hls.Events.MANIFEST_PARSED,()=>video.play().catch(()=>{}));
+ }else{
+  alert("Ce navigateur ne prend pas en charge ce flux vidéo.");
+ }
+}
+
+render();
+</script>
+</body>
+</html>
