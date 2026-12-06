@@ -178,7 +178,7 @@ function escapeHTML(s){
   return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 function renderGrid(target,items){
-  currentItems=items;
+  currentItems=currentItems.concat(items);
   $(target).innerHTML=items.map(card).join("") || "<p>Aucun résultat.</p>";
 }
 
