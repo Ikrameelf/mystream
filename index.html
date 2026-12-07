@@ -753,7 +753,7 @@ nav button:hover{color:#fff;background:rgba(255,255,255,.075)}
     <button data-page="shows">Séries</button>
     <button data-page="favorites">Favoris ♥</button>
     <button data-page="library">Ma bibliothèque</button>
-    <button data-page="yoturkish">🇹🇷 YoTurkish</button>
+    <button data-page="turkish">🇹🇷 Séries turques</button>
   </nav>
   <input id="search" class="search" placeholder="Rechercher..." aria-label="Rechercher">
 </header>
@@ -1043,6 +1043,46 @@ async function showPage(page){
       </div>
       <div class="yoturkish-frame-wrap"><iframe class="yoturkish-frame" src="https://yoturkish.to/" title="Catalogue YoTurkish" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; picture-in-picture"></iframe></div>
     </section>`;
+    return;
+  }
+  if(page==="turkish"){
+    content.innerHTML='<section class="section"><div class="genre-heading"><h2>🇹🇷 Séries turques</h2><span class="small">Catalogue intégré · langue originale turque</span></div><div class="panel"><input id="turkishSearch" placeholder="Rechercher une série turque..." aria-label="Rechercher une série turque"><p class="small">Affiches, fiches, synopsis et bandes-annonces sont affichés directement dans MyStream.</p></div><div id="turkishGenreBar" class="genre-bar"></div><div id="turkishResults"><h2>Les plus populaires</h2><div id="turkishGrid" class="grid"></div></div></section>';
+    const loadTurkish=async(genreId="",query="")=>{
+      const target=$("turkishResults");
+      target.innerHTML='<p class="small">Chargement du catalogue turc…</p>';
+      try{
+        let data;
+        if(query){
+          data=await tmdb("/search/tv?query="+encodeURIComponent(query)+"&with_original_language=tr");
+          data.results=(data.results||[]).filter(x=>x.original_language==="tr");
+        }else{
+          data=await tmdb("/discover/tv?with_original_language=tr&sort_by=popularity.desc&vote_count.gte=1"+(genreId?"&with_genres="+encodeURIComponent(genreId):""));
+        }
+        target.innerHTML='<div id="turkishGrid" class="grid"></div>';
+        renderGrid("turkishGrid",(data.results||[]).map(x=>({...x,media_type:"tv"})));
+      }catch(err){
+        target.innerHTML='<p class="small">Impossible de charger le catalogue : '+escapeHTML(err.message)+'</p>';
+      }
+    };
+    try{
+      const genres=await tmdb("/genre/tv/list");
+      const preferred=["Action & Adventure","Comédie","Crime","Drame","Familial","Mystère","Science-Fiction & Fantastique","Soap","War & Politics"];
+      const all=genres.genres||[];
+      const ordered=preferred.map(name=>all.find(g=>g.name.toLowerCase()===name.toLowerCase())).filter(Boolean);
+      all.forEach(g=>{if(!ordered.some(x=>x.id===g.id))ordered.push(g);});
+      $("turkishGenreBar").innerHTML='<button class="genre-chip active" data-turkish-genre="">Tout</button>'+ordered.map(g=>'<button class="genre-chip" data-turkish-genre="'+g.id+'">'+escapeHTML(g.name)+'</button>').join("");
+      $("turkishGenreBar").addEventListener("click",ev=>{
+        const chip=ev.target.closest("[data-turkish-genre]");if(!chip)return;
+        $("turkishGenreBar").querySelectorAll(".genre-chip").forEach(b=>b.classList.toggle("active",b===chip));
+        loadTurkish(chip.dataset.turkishGenre,$("turkishSearch").value.trim());
+      });
+      $("turkishSearch").addEventListener("keydown",ev=>{
+        if(ev.key==="Enter")loadTurkish("",ev.target.value.trim());
+      });
+      await loadTurkish();
+    }catch(err){
+      $("turkishResults").innerHTML='<p class="small">Impossible de charger les genres : '+escapeHTML(err.message)+'</p>';
+    }
     return;
   }
   if(page==="favorites"){
