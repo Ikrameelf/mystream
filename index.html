@@ -608,6 +608,98 @@ nav button:hover{color:#fff;background:rgba(255,255,255,.075)}
 .resume-track i{display:block;height:100%;background:#e94b62;border-radius:8px}
 .resume-card button{white-space:nowrap;font-size:11px;padding:10px 14px}
 @media(max-width:520px){.resume-card{align-items:flex-start;flex-direction:column}.resume-card button{align-self:flex-end}}
+
+
+/* Optimisation mobile iPhone : navigation tactile, lisibilité et safe areas */
+@media(max-width:650px){
+  html{scroll-padding-top:150px}
+  body{-webkit-text-size-adjust:100%;overscroll-behavior-x:none}
+  header{
+    position:sticky;top:0;z-index:30;
+    display:grid;grid-template-columns:1fr;gap:9px;
+    padding:calc(9px + env(safe-area-inset-top)) 14px 10px;
+    background:rgba(8,9,13,.97);
+  }
+  .logo{min-height:34px}
+  nav{
+    order:2;width:100%;min-width:0;max-width:100%;
+    flex:initial;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;
+    scrollbar-width:none;padding:3px;gap:5px;
+  }
+  nav::-webkit-scrollbar{display:none}
+  nav button{
+    flex:0 0 auto;min-height:42px;padding:0 13px;
+    font-size:11px;scroll-snap-align:start;
+  }
+  .search{
+    order:3;width:100%;min-height:44px;margin:0;
+    padding:0 14px;font-size:16px;border-radius:10px;
+  }
+  main{padding:12px 14px 55px}
+  .hero{
+    min-height:min(68svh,540px);margin:0 -14px 36px;
+    padding:26px 18px 30px;background-position:58% center;
+  }
+  .hero:before{left:18px;top:19px;font-size:8px;letter-spacing:.18em}
+  .hero-copy{width:100%;max-width:100%;padding-top:36px}
+  .hero-kicker{font-size:9px;margin-bottom:14px}
+  .hero h1{font-size:clamp(38px,11vw,56px);line-height:.98;max-width:100%;overflow-wrap:anywhere}
+  .hero p{font-size:14px;line-height:1.65;margin-bottom:18px;max-width:100%}
+  .hero .actions{gap:8px}
+  .hero .actions button{min-height:44px;padding:0 13px;font-size:11px}
+  .hero-index{right:16px;bottom:18px;font-size:8px}
+  .section{margin-bottom:34px}
+  .section h2{font-size:18px;margin-bottom:12px}
+  .genre-bar{padding:5px 0 15px;gap:7px}
+  .genre-chip{min-height:40px;padding:0 13px;font-size:10px}
+  .grid{gap:12px;padding:4px 1px 16px;margin-right:-14px}
+  .movie{flex:0 0 clamp(126px,41vw,164px)}
+  .movie .movie-title{font-size:12px;line-height:1.4;padding:9px 2px 3px}
+  .movie .fav-chip{width:38px;height:38px;right:7px;top:7px;font-size:18px}
+  .movie .rating-chip{left:7px;top:7px;font-size:10px}
+  .panel{padding:17px;border-radius:14px}
+  .panel input{min-height:46px;font-size:16px}
+  button{touch-action:manipulation}
+  .actions button,.detail-actions button{min-height:44px}
+  #modal{padding:0!important}
+  #modal>.dialog{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+  .detail-topline{position:sticky;top:0;z-index:4;background:rgba(12,14,20,.94);backdrop-filter:blur(16px)}
+  .detail-hero{grid-template-columns:104px minmax(0,1fr);gap:14px;padding:25px 15px 25px}
+  .detail-intro h1{font-size:clamp(27px,7.5vw,36px);overflow-wrap:anywhere}
+  .detail-overview{font-size:14px;line-height:1.75;text-align:left}
+  .detail-about{font-size:14px;line-height:1.8;text-align:left}
+  .detail-facts{font-size:10px}
+  .detail-actions{display:flex;flex-wrap:wrap}
+  .detail-actions button{flex:1 1 145px;font-size:10px;padding:0 10px}
+  .detail-content{padding-left:16px;padding-right:16px}
+  .detail-section{padding:22px 0}
+  .detail-section-head h2{font-size:18px}
+  .cast-strip{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 9px}
+  .cast-person strong{font-size:10px}
+  .cast-person span{font-size:9px}
+  .resume-card{gap:12px;padding:15px}
+  .resume-card-info strong{font-size:13px}
+  .resume-card-info span{font-size:12px}
+  .resume-card button{align-self:stretch;width:100%;min-height:44px;font-size:12px}
+  #player{padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+  #player video{height:auto;min-height:0;flex:1;width:100%;object-fit:contain}
+  .playerbar{flex-wrap:wrap;padding:9px 2px;gap:8px}
+  .playerbar button{min-height:44px;padding:0 14px}
+}
+@media(max-width:380px){
+  header{padding-left:11px;padding-right:11px}
+  main{padding-left:11px;padding-right:11px}
+  .hero{margin-left:-11px;margin-right:-11px;padding-left:15px;padding-right:15px}
+  .hero:before{left:15px}
+  .movie{flex-basis:39vw}
+  .detail-hero{grid-template-columns:88px minmax(0,1fr);gap:11px}
+  .detail-intro h1{font-size:26px}
+}
+@supports(padding:max(0px)){
+  header{padding-top:max(9px,env(safe-area-inset-top))}
+}
+
 </style>
 </head>
 <body>
