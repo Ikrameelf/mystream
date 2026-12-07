@@ -739,6 +739,7 @@ nav button:hover{color:#fff;background:rgba(255,255,255,.075)}
 @media(prefers-reduced-motion:reduce){
   .grid{scroll-behavior:auto}
 }
+.stream-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0}.stream-toolbar label{font-size:14px;color:var(--muted,#aaa)}.stream-toolbar select{max-width:100%;min-height:42px;padding:8px 12px;border-radius:10px;background:var(--panel,#1b1b1b);color:inherit;border:1px solid var(--border,#444);font:inherit}
 </style>
 </head>
 <body>
@@ -1009,8 +1010,10 @@ async function showPage(page){
         <p class="small">Les liens sont enregistrés uniquement dans ce navigateur.</p>
       </div>
       <section id="resumeSection" class="section hidden"><h2>Reprendre la lecture</h2><div id="resumeGrid" class="resume-list"></div></section>
+      <div class="stream-toolbar"><label for="streamSort">Trier par</label><select id="streamSort"><option value="recent">Récemment ajoutées</option><option value="progress">En cours de lecture</option><option value="alpha">Ordre alphabétique (A–Z)</option></select></div>
       <div id="streamList" class="grid"></div></section>`;
     renderStreams();
+    $("streamSort").onchange=renderStreams;
     $("addStream").onclick=()=>{
       const title=$("streamTitle").value.trim();
       const url=$("streamUrl").value.trim();
@@ -1055,8 +1058,22 @@ async function showPage(page){
 
 function renderStreams(){
   renderResumeSection();
-  const list=streams();
   const saved=playbackProgress();
+  const sortControl=$("streamSort");
+  const sort=sortControl?sortControl.value:"recent";
+  const list=streams().slice();
+  if(sort==="alpha"){
+    list.sort((a,b)=>(a.title||"").localeCompare(b.title||"","fr",{sensitivity:"base"}));
+  }else if(sort==="progress"){
+    list.sort((a,b)=>{
+      const pa=saved[String(a.id)],pb=saved[String(b.id)];
+      const aActive=!!(pa&&pa.position>0),bActive=!!(pb&&pb.position>0);
+      if(aActive!==bActive)return aActive?-1:1;
+      return (pb?.updatedAt||0)-(pa?.updatedAt||0);
+    });
+  }else{
+    list.sort((a,b)=>(Number(b.id)||0)-(Number(a.id)||0));
+  }
   $("streamList").innerHTML=list.map(s=>{
     const item=saved[String(s.id)];
     const percent=item&&Number.isFinite(item.duration)&&item.duration>0
