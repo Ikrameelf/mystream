@@ -564,6 +564,39 @@ nav button:hover{color:#fff;background:rgba(255,255,255,.075)}
   .detail-overview,.detail-about{font-size:13px;line-height:1.85}
 }
 
+
+
+/* Correctif de défilement des fiches : un seul scrollport, dans le dialogue */
+#modal{
+  display:block!important;
+  position:fixed!important;
+  inset:0!important;
+  height:100vh;
+  height:100dvh;
+  overflow:hidden!important;
+  padding:0!important;
+  overscroll-behavior:none;
+}
+#modal>.dialog{
+  display:block;
+  width:100%;
+  height:100vh;
+  height:100dvh;
+  min-height:0!important;
+  max-height:100vh!important;
+  max-height:100dvh!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+  scroll-behavior:auto!important;
+  margin:0;
+}
+#modal>.dialog>#closeModal{display:none!important}
+#details{min-height:100%;margin:0!important}
+.detail-page{min-height:100%;overflow:visible!important}
+.detail-topline{scroll-margin-top:0}
+
 </style>
 </head>
 <body>
@@ -803,10 +836,16 @@ function renderStreams(){
 
 async function openDetails(type,id){
   $("modal").classList.remove("hidden");
-  // Chaque nouvelle fiche repart systématiquement du haut.
+  // Le dialogue est le seul conteneur qui défile pour éviter les offsets conservés.
+  const detailScroller=$("modal").querySelector(".dialog");
   $("modal").scrollTop=0;
+  if(detailScroller)detailScroller.scrollTop=0;
   $("details").innerHTML='<div class="detail-loading"><span class="detail-loader"></span><p>Préparation de votre séance…</p></div>';
-  requestAnimationFrame(()=>{$("modal").scrollTop=0;});
+  requestAnimationFrame(()=>{
+    $("modal").scrollTop=0;
+    const scroller=$("modal").querySelector(".dialog");
+    if(scroller)scroller.scrollTop=0;
+  });
   try{
     const [item,videos,credits]=await Promise.all([
       tmdb("/"+type+"/"+id),
@@ -875,9 +914,15 @@ async function openDetails(type,id){
     html+='<div class="detail-disclaimer">Les informations et visuels sont fournis par TMDB. La fiche présente les informations du programme ; la lecture intégrale nécessite un flux vidéo autorisé ajouté à votre bibliothèque.</div>';
     html+='</div></div>';
     $("details").innerHTML=html;
-    // Le contenu est maintenant rendu : on replace aussi le conteneur au début.
+    // Réinitialisation après insertion du contenu, sur les deux niveaux.
+    const scroller=$("modal").querySelector(".dialog");
     $("modal").scrollTop=0;
-    requestAnimationFrame(()=>{$("modal").scrollTop=0;});
+    if(scroller)scroller.scrollTop=0;
+    requestAnimationFrame(()=>{
+      $("modal").scrollTop=0;
+      const currentScroller=$("modal").querySelector(".dialog");
+      if(currentScroller)currentScroller.scrollTop=0;
+    });
     const toggleDetailFavorite=()=>{
       let list=favorites();
       if(isFavorite(item))list=list.filter(x=>!(x.id===item.id&&x.media_type===item.media_type));
@@ -892,12 +937,14 @@ async function openDetails(type,id){
     $("detailFavoriteAlt").onclick=toggleDetailFavorite;
     $("detailTopClose").onclick=closeModal;
     if(trailer)$("showTrailer").onclick=()=>$("trailerArea").scrollIntoView({behavior:"smooth",block:"start"});
-    setTimeout(()=>$("detailTopClose")?.focus(),50);
+    // Pas de focus automatique : certains navigateurs déplacent la page au focus.
   }catch(e){$("details").innerHTML='<div class="detail-error"><h2>Fiche indisponible</h2><p>'+escapeHTML(e.message)+'</p><button id="detailErrorClose">Fermer</button></div>';$("detailErrorClose").onclick=closeModal;}
 }
 function closeModal(){
   $("modal").classList.add("hidden");
   $("modal").scrollTop=0;
+  const scroller=$("modal").querySelector(".dialog");
+  if(scroller)scroller.scrollTop=0;
 }
 
 function playStream(stream){
