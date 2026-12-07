@@ -713,6 +713,25 @@ nav button:hover{color:#fff;background:rgba(255,255,255,.075)}
 @media(max-width:650px){#backToTop{display:grid;place-items:center;pointer-events:none}#backToTop.visible{pointer-events:auto}}
 @media(prefers-reduced-motion:reduce){#backToTop{transition:none}}
 
+
+/* Défilement tactile avec accroche douce des affiches sur mobile */
+@media(max-width:650px){
+  .grid{
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior-x:contain;
+    scroll-snap-type:x proximity;
+    scroll-padding-inline:14px;
+    scroll-behavior:smooth;
+    touch-action:pan-x pan-y;
+  }
+  .grid>.movie,.grid>.panel{
+    scroll-snap-align:start;
+    scroll-snap-stop:normal;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .grid{scroll-behavior:auto}
+}
 </style>
 </head>
 <body>
