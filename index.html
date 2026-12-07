@@ -818,6 +818,14 @@ async function loadPersonalizedRecommendations(){
   const grid=$("personalizedGrid");
   if(!section||!grid)return;
   const saved=favorites();
+  const needsGenres=saved.filter(x=>!Array.isArray(x.genre_ids)||!x.genre_ids.length).slice(0,12);
+  await Promise.all(needsGenres.map(async item=>{
+    try{
+      const details=await tmdb("/"+(item.media_type==="tv"?"tv":"movie")+"/"+item.id);
+      item.genre_ids=(details.genres||[]).map(g=>g.id);
+    }catch(e){}
+  }));
+  if(needsGenres.length)localStorage.setItem("mystream_favorites",JSON.stringify(saved));
   const byType={
     movie:saved.filter(x=>x.media_type==="movie"&&Array.isArray(x.genre_ids)&&x.genre_ids.length),
     tv:saved.filter(x=>x.media_type==="tv"&&Array.isArray(x.genre_ids)&&x.genre_ids.length)
