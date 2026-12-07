@@ -742,13 +742,19 @@ function isFavorite(item){
 }
 function toggleFavorite(item){
   let list=favorites();
-  if(isFavorite(item)){
-    list=list.filter(x=>!(x.id===item.id && x.media_type===item.media_type));
+  const exists=list.some(x=>String(x.id)===String(item.id)&&x.media_type===item.media_type);
+  if(exists){
+    list=list.filter(x=>!(String(x.id)===String(item.id)&&x.media_type===item.media_type));
   }else{
     list.push({id:item.id,media_type:item.media_type,title:item.title||item.name,poster_path:item.poster_path,genre_ids:item.genre_ids||[]});
   }
   localStorage.setItem("mystream_favorites",JSON.stringify(list));
-  showPage(currentPage);
+  document.querySelectorAll('[data-fav="'+item.media_type+':'+item.id+'"]').forEach(button=>{
+    const saved=!exists;
+    button.classList.toggle("is-fav",saved);
+    button.textContent=saved?"♥":"♡";
+    button.setAttribute("aria-label",saved?"Retirer des favoris":"Ajouter aux favoris");
+  });
 }
 
 function card(item){
@@ -1089,15 +1095,10 @@ document.addEventListener("click",e=>{
   const fav=e.target.closest("[data-fav]");
   if(fav){
     const [type,id]=fav.dataset.fav.split(":");
-    const saved=favorites().find(x=>String(x.id)===id && x.media_type===type);
-    if(saved){
-      localStorage.setItem("mystream_favorites",JSON.stringify(favorites().filter(x=>!(String(x.id)===id&&x.media_type===type))));
-      showPage(currentPage);
-    }else{
-      const item=currentItems.find(x=>String(x.id)===id && (x.media_type||(x.title?"movie":"tv"))===type);
-      if(item) toggleFavorite({...item,media_type:type});
-      else openDetails(type,id);
-    }
+    const item=currentItems.find(x=>String(x.id)===id && (x.media_type||(x.title?"movie":"tv"))===type)
+      || favorites().find(x=>String(x.id)===id&&x.media_type===type);
+    if(item)toggleFavorite({...item,media_type:type});
+    else openDetails(type,id);
     return;
   }
   const open=e.target.closest("[data-open]");
