@@ -771,7 +771,7 @@ function card(item){
     (poster ? '<img src="'+poster+'" alt="" loading="lazy">' : '<div class="missing">Affiche indisponible</div>') +
     '<span class="poster-shade"></span><span class="poster-quick">DÉCOUVRIR <b>↗</b></span>' +
     '</button>' + (rating ? '<span class="rating-chip">'+rating+'</span>' : '') +
-    '<button class="fav-chip '+(fav?'is-fav':'')+'" data-fav="'+type+':'+item.id+'" aria-label="Favoris">'+(fav?'♥':'♡')+'</button>' +
+    '<button type="button" class="fav-chip '+(fav?'is-fav':'')+'" data-fav="'+type+':'+item.id+'" aria-label="Favoris">'+(fav?'♥':'♡')+'</button>' +
     '</div><div class="movie-info"><span class="movie-kind">'+kind+(year?' · '+year:'')+'</span><span class="movie-title">'+escapeHTML(title)+'</span></div></article>';
 }
 function escapeHTML(s){
@@ -1094,11 +1094,16 @@ document.addEventListener("click",e=>{
   if(page){showPage(page.dataset.page);return;}
   const fav=e.target.closest("[data-fav]");
   if(fav){
+    e.preventDefault();
+    e.stopPropagation();
+    const scrollX=window.scrollX;
+    const scrollY=window.scrollY;
     const [type,id]=fav.dataset.fav.split(":");
     const item=currentItems.find(x=>String(x.id)===id && (x.media_type||(x.title?"movie":"tv"))===type)
       || favorites().find(x=>String(x.id)===id&&x.media_type===type);
     if(item)toggleFavorite({...item,media_type:type});
     else openDetails(type,id);
+    requestAnimationFrame(()=>window.scrollTo(scrollX,scrollY));
     return;
   }
   const open=e.target.closest("[data-open]");
