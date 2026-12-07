@@ -745,7 +745,7 @@ function toggleFavorite(item){
   if(isFavorite(item)){
     list=list.filter(x=>!(x.id===item.id && x.media_type===item.media_type));
   }else{
-    list.push({id:item.id,media_type:item.media_type,title:item.title||item.name,poster_path:item.poster_path});
+    list.push({id:item.id,media_type:item.media_type,title:item.title||item.name,poster_path:item.poster_path,genre_ids:item.genre_ids||[]});
   }
   localStorage.setItem("mystream_favorites",JSON.stringify(list));
   showPage(currentPage);
@@ -806,9 +806,42 @@ async function loadHome(){
     renderGrid("trending",trend.results.slice(0,12));
     renderGrid("popularMovies",movies.results.slice(0,12).map(x=>({...x,media_type:"movie"})));
     renderGrid("popularShows",shows.results.slice(0,12).map(x=>({...x,media_type:"tv"})));
+    await loadPersonalizedRecommendations();
   }catch(e){
     $("content").innerHTML=`<div class="panel">Impossible de charger TMDB. Vérifie ta clé API et ta connexion.<br><br>${escapeHTML(e.message)}<div class="actions"><button id="retry">Réessayer</button></div></div>`;
     $("retry")?.addEventListener("click",loadHome);
+  }
+}
+
+async function loadPersonalizedRecommendations(){
+  const section=$("personalizedSection");
+  const grid=$("personalizedGrid");
+  if(!section||!grid)return;
+  const saved=favorites();
+  const byType={
+    movie:saved.filter(x=>x.media_type==="movie"&&Array.isArray(x.genre_ids)&&x.genre_ids.length),
+    tv:saved.filter(x=>x.media_type==="tv"&&Array.isArray(x.genre_ids)&&x.genre_ids.length)
+  };
+  const kind=byType.movie.length>=byType.tv.length?"movie":"tv";
+  const chosen=byType[kind];
+  if(!chosen.length){
+    section.classList.remove("hidden");
+    grid.innerHTML='<p class="small">Ajoute quelques films ou séries à tes favoris : MyStream s’en servira pour affiner cette sélection.</p>';
+    return;
+  }
+  const counts={};
+  chosen.forEach(item=>(item.genre_ids||[]).forEach(id=>counts[id]=(counts[id]||0)+1));
+  const genreIds=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([id])=>id);
+  try{
+    const data=await tmdb("/discover/"+kind+"?with_genres="+genreIds.join(",")+"&sort_by=vote_average.desc&vote_count.gte=100");
+    const excluded=new Set(saved.map(x=>String(x.id)));
+    const picks=(data.results||[]).filter(x=>!excluded.has(String(x.id))).slice(0,12)
+      .map(x=>({...x,media_type:kind}));
+    section.classList.remove("hidden");
+    grid.innerHTML=picks.length?picks.map(card).join(""):'<p class="small">Pas encore de recommandations disponibles. Ajoute d’autres favoris pour enrichir ta sélection.</p>';
+  }catch(e){
+    section.classList.remove("hidden");
+    grid.innerHTML='<p class="small">La sélection personnalisée est momentanément indisponible.</p>';
   }
 }
 
@@ -819,7 +852,7 @@ async function showPage(page){
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
   const content=$("content");
   content.innerHTML="";
-  if(page==="home"){content.innerHTML='<section id="resumeSection" class="section hidden"><h2>Reprendre la lecture</h2><div id="resumeGrid" class="resume-list"></div></section><section class="section"><h2>Tendances</h2><div id="trending" class="grid"></div></section><section class="section"><h2>Films populaires</h2><div id="popularMovies" class="grid"></div></section><section class="section"><h2>Séries populaires</h2><div id="popularShows" class="grid"></div></section>';renderResumeSection();await loadHome();return;}
+  if(page==="home"){content.innerHTML='<section id="resumeSection" class="section hidden"><h2>Reprendre la lecture</h2><div id="resumeGrid" class="resume-list"></div></section><section id="personalizedSection" class="section hidden"><h2>Inspiré de tes favoris</h2><div id="personalizedGrid" class="grid"></div></section><section class="section"><h2>Tendances</h2><div id="trending" class="grid"></div></section><section class="section"><h2>Films populaires</h2><div id="popularMovies" class="grid"></div></section><section class="section"><h2>Séries populaires</h2><div id="popularShows" class="grid"></div></section>';renderResumeSection();await loadHome();return;}
   if(page==="library"){
     content.innerHTML=`<section class="section"><h2>Ma bibliothèque vidéo</h2>
       <div class="panel">
@@ -977,7 +1010,7 @@ async function openDetails(type,id){
     const toggleDetailFavorite=()=>{
       let list=favorites();
       if(isFavorite(item))list=list.filter(x=>!(x.id===item.id&&x.media_type===item.media_type));
-      else list.push({id:item.id,media_type:item.media_type,title:item.title||item.name,poster_path:item.poster_path});
+      else list.push({id:item.id,media_type:item.media_type,title:item.title||item.name,poster_path:item.poster_path,genre_ids:(item.genres||[]).map(g=>g.id)});
       localStorage.setItem("mystream_favorites",JSON.stringify(list));
       const saved=isFavorite(item);
       $("detailFavorite").textContent=saved?"♥ Dans mes favoris":"♡ Ajouter aux favoris";
