@@ -244,6 +244,168 @@ footer{color:#686e7c;padding:35px 18px 45px;line-height:1.8}
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
 
+
+/* ─── MYStream / art direction: cinematic editorial ─── */
+:root{--accent:#e94b62;--ink:#08090d;--paper:#f3f1ed;--muted:#989ba6}
+body{
+ background:#08090d;color:var(--paper);font-family:Inter,"Helvetica Neue",Arial,sans-serif;
+ letter-spacing:0;overflow-x:hidden;
+}
+header{
+ min-height:82px;padding:0 clamp(22px,5.2vw,92px);display:flex;align-items:center;
+ gap:clamp(20px,3vw,54px);background:rgba(8,9,13,.94);border-bottom:1px solid rgba(255,255,255,.075);
+ backdrop-filter:blur(22px);position:sticky;top:0;z-index:30;
+}
+.logo{font-size:0;margin:0 12px 0 0;display:flex;align-items:center;gap:11px;color:#fff;white-space:nowrap}
+.logo:before{
+ content:"M";width:38px;height:38px;display:grid;place-items:center;border-radius:12px;
+ background:var(--accent);color:#fff;font-size:23px;font-weight:950;letter-spacing:-2px;
+ box-shadow:0 6px 25px #e94b6245;
+}
+.logo:after{content:"MYSTREAM";font-size:17px;font-weight:900;letter-spacing:.19em}
+nav{display:flex;align-items:center;gap:5px;flex:1;flex-wrap:nowrap}
+nav button{
+ background:transparent;color:#9295a0;border:0;border-radius:8px;padding:12px 14px;
+ font-size:12px;font-weight:750;letter-spacing:.025em;white-space:nowrap;
+}
+nav button.active{background:rgba(255,255,255,.085);color:#fff;box-shadow:none}
+nav button.active:after{content:"";display:block;height:2px;background:var(--accent);margin:7px auto -9px;width:18px;border-radius:4px}
+nav button:hover{background:rgba(255,255,255,.08);color:#fff;transform:none}
+.search{
+ width:205px;margin:0;background:#14161d;border:1px solid #ffffff14;border-radius:9px;
+ padding:12px 14px;color:#fff;font-size:12px;
+}
+main{max-width:1900px;padding:0 clamp(22px,5.2vw,92px) 90px}
+.hero{
+ min-height:clamp(480px,52vw,690px);margin:0 calc(clamp(22px,5.2vw,92px)*-1) 76px;
+ padding:clamp(42px,8vw,130px) clamp(22px,9vw,160px) 80px;
+ border:0;border-radius:0;box-shadow:none;background-position:center 34%;background-size:cover;
+ display:flex;align-items:center;justify-content:flex-start;position:relative;overflow:hidden;
+}
+.hero:before{
+ content:"MYSTREAM ORIGINAL SELECTION";position:absolute;top:42px;left:clamp(22px,5.2vw,92px);
+ color:#fff9;background:transparent;border:0;border-radius:0;padding:0;font-size:9px;
+ font-weight:800;letter-spacing:.27em;backdrop-filter:none;
+}
+.hero:after{
+ z-index:0;inset:0;pointer-events:none;
+ background:linear-gradient(90deg,rgba(5,6,10,.32),transparent 80%),linear-gradient(0deg,#08090d 0%,transparent 23%);
+}
+.hero-copy{position:relative;z-index:1;width:min(670px,75%);padding-top:28px}
+.hero-kicker{display:flex;align-items:center;gap:9px;color:#f5a1aa;font-size:10px;font-weight:850;letter-spacing:.19em;margin-bottom:22px}
+.hero-kicker i,.hero-facts i{font-style:normal;color:#777}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
+.hero h1{
+ max-width:760px;font-size:clamp(48px,8vw,100px);line-height:.91;letter-spacing:-.075em;
+ font-weight:900;margin:0 0 19px;text-shadow:0 5px 35px #0008;text-wrap:balance;
+}
+.hero-facts{font-size:12px;font-weight:750;color:#e3e3e8;letter-spacing:.08em;margin-bottom:17px}
+.hero p{font-size:clamp(13px,1.15vw,15px);line-height:1.85;color:#d0d0d5;max-width:540px;margin:0 0 28px}
+.hero .actions{gap:11px}
+.hero .actions button{height:48px;padding:0 21px;border-radius:7px;font-size:11px;letter-spacing:.04em}
+.hero .primary{background:var(--paper);color:#101116;box-shadow:none}
+.hero .primary:hover{background:#fff;box-shadow:0 8px 30px #0005}
+.hero .primary span{font-size:17px;vertical-align:-1px;margin-right:5px}
+.hero .hero-secondary{background:#ffffff16;border:1px solid #ffffff32;color:#fff;backdrop-filter:blur(10px)}
+.hero .hero-secondary span{font-size:16px;margin-left:10px}
+.hero-index{position:absolute;z-index:2;right:clamp(22px,5.2vw,92px);bottom:65px;display:flex;align-items:center;gap:12px;color:#ffffffa0;font-size:9px;letter-spacing:.2em}
+.hero-index span:first-child{font-size:20px;font-weight:800;color:#fff}
+.hero-index i{height:1px;width:45px;background:#ffffff66}
+.section{margin:0 0 58px;position:relative}
+.section h2{
+ font-size:19px;line-height:1.2;font-weight:800;letter-spacing:-.035em;color:#f5f4f1;
+ margin:0 0 16px;padding:0;display:flex;align-items:center;gap:12px;
+}
+.section h2:before{display:none}
+.section h2:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#ffffff20,transparent);margin-left:5px}
+.genre-heading h2:after{display:none}
+.genre-heading{margin-bottom:14px}
+.genre-heading .small{font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.genre-bar{gap:7px;padding:6px 0 20px;scrollbar-width:none}
+.genre-chip{
+ border:1px solid #ffffff1b;background:#11141b;color:#aeb0b9;border-radius:5px;
+ padding:10px 15px;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+}
+.genre-chip.active,.genre-chip:hover{background:var(--paper);border-color:var(--paper);color:#111;box-shadow:none}
+.grid{gap:17px;padding:4px 2px 18px;scrollbar-width:none}
+.movie{flex:0 0 clamp(145px,13.2vw,196px);border-radius:0;transition:transform .24s}
+.poster-wrap{border:0;border-radius:5px;overflow:hidden;background:#171922;box-shadow:0 10px 28px #0005}
+.movie img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:5px;transition:transform .45s cubic-bezier(.2,.7,.2,1),filter .3s}
+.movie .poster-open{position:relative;border-radius:5px;overflow:hidden}
+.poster-shade{position:absolute;inset:35% 0 0;background:linear-gradient(0deg,#090a0edb,transparent);opacity:0;transition:opacity .25s}
+.poster-quick{position:absolute;left:13px;bottom:13px;color:#fff;font-size:9px;letter-spacing:.16em;font-weight:900;opacity:0;transform:translateY(6px);transition:.25s}
+.poster-quick b{font-size:15px;margin-left:7px}
+.movie .poster-open:hover .poster-shade,.movie .poster-open:focus .poster-shade{opacity:1}
+.movie .poster-open:hover .poster-quick,.movie .poster-open:focus .poster-quick{opacity:1;transform:none}
+.movie .poster-open:hover img,.movie .poster-open:focus img{transform:scale(1.045);filter:brightness(.88)}
+.movie .rating-chip{left:8px;top:8px;background:#090a0ddc;border:1px solid #ffffff2a;border-radius:3px;padding:5px 7px;font-size:9px;letter-spacing:.04em}
+.movie .fav-chip{right:8px;top:8px;width:30px;height:30px;background:#090a0ddc;border:1px solid #ffffff35;border-radius:4px;font-size:15px}
+.movie .fav-chip.is-fav{color:#ff7184;background:#210b11}
+.movie-info{padding:9px 2px 0}
+.movie-kind{display:block;color:#777d8b;font-size:8px;font-weight:850;letter-spacing:.16em;margin-bottom:5px}
+.movie .movie-title{display:block;padding:0;color:#e9e9ed;font-size:12px;font-weight:700;line-height:1.4}
+.movie:focus-within{transform:translateY(-4px)}
+.missing{aspect-ratio:2/3;display:grid;place-items:center;background:#191c25;color:#777;font-size:11px}
+.panel{
+ background:#11141b;border:1px solid #ffffff13;border-radius:9px;padding:24px;
+ box-shadow:0 20px 55px #0003;
+}
+.panel input{background:#090b10;border:1px solid #ffffff20;border-radius:6px;padding:14px;color:#fff}
+.actions{gap:9px}
+button{border-radius:6px}
+button:focus,input:focus{outline:2px solid #f17b8a;outline-offset:3px}
+#modal{background:#050609eF;backdrop-filter:blur(18px);padding:20px}
+.dialog{
+ max-width:920px;background:#11141b;border:1px solid #ffffff1b;border-radius:10px;
+ padding:30px;box-shadow:0 30px 100px #000c;
+}
+.dialog img{width:190px;border-radius:5px;box-shadow:0 15px 40px #0009}
+.dialog h2{font-size:clamp(27px,4vw,43px);letter-spacing:-.055em;font-weight:900}
+.dialog>button:first-child{background:#20242d;border:1px solid #ffffff1c}
+.detail-meta{color:#b4b8c2;font-size:12px}
+.detail-cast{color:#b4b8c2;font-size:12px}
+.trailer-frame{border-radius:5px}
+#player{background:#050609;padding:20px}
+.playerbar{padding:12px 3px 18px}
+.playerbar strong{font-size:16px;letter-spacing:.02em}
+footer{border-top:1px solid #ffffff0d;color:#666b77;padding:35px 20px 45px;font-size:10px;letter-spacing:.04em;line-height:1.9}
+@media(max-width:900px){
+ header{gap:12px;min-height:74px;padding:10px 20px;flex-wrap:wrap}
+ nav{order:3;flex:0 0 100%;overflow-x:auto;padding:0 0 4px;scrollbar-width:none}
+ .search{margin-left:auto;width:min(220px,40vw)}
+ .hero{margin-bottom:54px}
+}
+@media(max-width:650px){
+ header{padding:11px 16px;gap:10px}
+ .logo:before{width:32px;height:32px;font-size:20px}
+ .logo:after{font-size:14px}
+ nav{gap:2px}
+ nav button{padding:9px 10px;font-size:10px}
+ nav button.active:after{margin:6px auto -8px}
+ .search{order:2;width:100%;margin:0;padding:11px 13px}
+ main{padding:0 16px 60px}
+ .hero{
+  min-height:520px;margin:0 -16px 48px;padding:36px 22px 65px;
+  align-items:flex-end;background-position:60% center;
+ }
+ .hero:before{left:22px;top:24px;font-size:8px}
+ .hero-copy{width:100%;padding-top:110px}
+ .hero-kicker{font-size:9px;margin-bottom:15px}
+ .hero h1{font-size:clamp(48px,14vw,68px);max-width:100%;margin-bottom:14px}
+ .hero p{font-size:13px;line-height:1.7;margin-bottom:20px}
+ .hero .actions button{height:43px;padding:0 13px;font-size:9px}
+ .hero-index{right:20px;bottom:24px}
+ .section{margin-bottom:39px}
+ .section h2{font-size:17px;margin-bottom:13px}
+ .grid{gap:12px}
+ .movie{flex-basis:clamp(125px,39vw,158px)}
+ .movie .movie-title{font-size:11px}
+ .movie-kind{font-size:7px}
+ .dialog{padding:17px}
+ .dialog img{width:112px;margin:0 14px 12px 0}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
 </style>
 </head>
 <body>
@@ -355,12 +517,16 @@ function card(item){
   const poster=item.poster_path ? IMG+item.poster_path : "";
   const fav=isFavorite({...item,media_type:type});
   const rating=item.vote_average ? "★ "+item.vote_average.toFixed(1) : "";
+  const date=item.release_date||item.first_air_date||"";
+  const year=date ? date.slice(0,4) : "";
+  const kind=type==="movie" ? "FILM" : "SÉRIE";
   return '<article class="movie"><div class="poster-wrap">' +
     '<button class="poster-open" data-open="'+type+':'+item.id+'" aria-label="Voir '+escapeHTML(title)+'">' +
     (poster ? '<img src="'+poster+'" alt="" loading="lazy">' : '<div class="missing">Affiche indisponible</div>') +
+    '<span class="poster-shade"></span><span class="poster-quick">DÉCOUVRIR <b>↗</b></span>' +
     '</button>' + (rating ? '<span class="rating-chip">'+rating+'</span>' : '') +
     '<button class="fav-chip '+(fav?'is-fav':'')+'" data-fav="'+type+':'+item.id+'" aria-label="Favoris">'+(fav?'♥':'♡')+'</button>' +
-    '</div><span class="movie-title">'+escapeHTML(title)+'</span></article>';
+    '</div><div class="movie-info"><span class="movie-kind">'+kind+(year?' · '+year:'')+'</span><span class="movie-title">'+escapeHTML(title)+'</span></div></article>';
 }
 function escapeHTML(s){
   return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -381,15 +547,21 @@ async function loadHome(){
     if(featured){
       const type = featured.media_type || "movie";
       const title = featured.title || featured.name || "À découvrir";
-      document.querySelector(".hero").style.backgroundImage =
-        `linear-gradient(90deg,#000e 0%,#0008 55%,#0002 100%),url("https://image.tmdb.org/t/p/original${featured.backdrop_path}")`;
-      document.querySelector(".hero").innerHTML = `
-        <h1>${escapeHTML(title)}</h1>
-        <p>${escapeHTML(featured.overview || "Découvre ce programme sur MyStream.")}</p>
-        <div class="actions">
-          <button class="primary" data-open="${type}:${featured.id}">Plus d'informations</button>
-          <button data-page="favorites">♥ Mes favoris</button>
-        </div>`;
+      const hero=document.querySelector(".hero");
+      hero.style.backgroundImage =
+        `linear-gradient(90deg,rgba(5,6,10,.96) 0%,rgba(5,6,10,.78) 42%,rgba(5,6,10,.12) 100%),linear-gradient(0deg,rgba(5,6,10,.66),transparent 65%),url("https://image.tmdb.org/t/p/original${featured.backdrop_path}")`;
+      hero.innerHTML = `
+        <div class="hero-copy">
+          <div class="hero-kicker"><span class="live-dot"></span> LE CHOIX DU MOMENT <i>·</i> ${type==="movie"?"FILM":"SÉRIE"}</div>
+          <h1>${escapeHTML(title)}</h1>
+          <div class="hero-facts">${featured.vote_average?'★ '+featured.vote_average.toFixed(1)+' / 10':''}${(featured.release_date||featured.first_air_date)?' <i>·</i> '+(featured.release_date||featured.first_air_date).slice(0,4):''}</div>
+          <p>${escapeHTML(featured.overview || "Une sélection à découvrir sur MyStream.")}</p>
+          <div class="actions">
+            <button class="primary" data-open="${type}:${featured.id}"><span>＋</span> Découvrir le titre</button>
+            <button class="hero-secondary" data-page="movies">Explorer le catalogue <span>→</span></button>
+          </div>
+        </div>
+        <div class="hero-index"><span>01</span><i></i><span>À LA UNE</span></div>`;
     }
     renderGrid("trending",trend.results.slice(0,12));
     renderGrid("popularMovies",movies.results.slice(0,12).map(x=>({...x,media_type:"movie"})));
