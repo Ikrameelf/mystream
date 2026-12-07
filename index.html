@@ -1034,43 +1034,43 @@ async function showPage(page){
     return;
   }
   if(page==="turkish"){
-    content.innerHTML='<section class="section"><div class="genre-heading"><h2>🇹🇷 Séries turques</h2><span class="small">Catalogue intégré · langue originale turque</span></div><div class="panel"><input id="turkishSearch" placeholder="Rechercher une série turque..." aria-label="Rechercher une série turque"><p class="small">Affiches, fiches, synopsis et bandes-annonces sont affichés directement dans MyStream.</p></div><div id="turkishGenreBar" class="genre-bar"></div><div id="turkishResults"><h2>Les plus populaires</h2><div id="turkishGrid" class="grid"></div></div></section>';
-    const loadTurkish=async(genreId="",query="")=>{
-      const target=$("turkishResults");
-      target.innerHTML='<p class="small">Chargement du catalogue turc…</p>';
+    content.innerHTML='<section class="section"><div class="genre-heading"><h2>🇹🇷 Catalogue YoTurkish</h2><span class="small">Catalogue intégré à MyStream</span></div><div class="panel"><input id="turkishSearch" placeholder="Rechercher une série ou un épisode..." aria-label="Rechercher dans YoTurkish"><p class="small">Recherche dans les contenus publics indexés par YoTurkish. Les fiches s’ouvrent dans MyStream ; la lecture dépend des sources vidéo proposées par le site.</p></div><div id="turkishStatus" class="small">Chargement du catalogue YoTurkish…</div><div id="turkishGrid" class="grid"></div></section>';
+    const api="https://yoturkish.to/wp-json/wp/v2/search";
+    const grid=$("turkishGrid"),status=$("turkishStatus");
+    let searchTimer=null;
+    const loadYoTurkish=async(query="turkish")=>{
+      status.textContent="Recherche dans le catalogue YoTurkish…";
+      grid.innerHTML="";
       try{
-        let data;
-        if(query){
-          data=await tmdb("/search/tv?query="+encodeURIComponent(query)+"&with_original_language=tr");
-          data.results=(data.results||[]).filter(x=>x.original_language==="tr");
-        }else{
-          data=await tmdb("/discover/tv?with_original_language=tr&sort_by=popularity.desc&vote_count.gte=1"+(genreId?"&with_genres="+encodeURIComponent(genreId):""));
+        const url=api+"?search="+encodeURIComponent(query||"turkish")+"&per_page=40";
+        const response=await fetch(url,{headers:{Accept:"application/json"}});
+        if(!response.ok)throw new Error("Réponse du catalogue : "+response.status);
+        const results=await response.json();
+        if(!Array.isArray(results)||!results.length){
+          status.textContent="Aucun résultat trouvé. Essaie un autre titre.";
+          return;
         }
-        target.innerHTML='<div id="turkishGrid" class="grid"></div>';
-        renderGrid("turkishGrid",(data.results||[]).map(x=>({...x,media_type:"tv"})));
+        const unique=[...new Map(results.map(x=>[x.url,x])).values()];
+        status.textContent=unique.length+" résultat(s) du catalogue YoTurkish";
+        grid.innerHTML=unique.map(item=>{
+          const title=(item.title&&item.title.rendered)||item.title||"Contenu YoTurkish";
+          const clean=String(title).replace(/<[^>]*>/g,"");
+          const kind=String(item.subtype||item.type||"").toLowerCase();
+          const label=kind.includes("episode")||kind.includes("post")?"CONTENU":"SÉRIE";
+          return '<article class="movie"><div class="poster-wrap"><a class="poster-open" href="'+escapeHTML(item.url)+'" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir '+escapeHTML(clean)+'"><div class="missing">🇹🇷<br>YoTurkish</div><span class="poster-shade"></span><span class="poster-quick">OUVRIR <b>↗</b></span></a></div><div class="movie-info"><span class="movie-kind">'+label+'</span><span class="movie-title">'+escapeHTML(clean)+'</span></div><div class="actions"><a class="hero-secondary" href="'+escapeHTML(item.url)+'" target="_blank" rel="noopener noreferrer">Voir la fiche et les épisodes ↗</a></div></article>';
+        }).join("");
       }catch(err){
-        target.innerHTML='<p class="small">Impossible de charger le catalogue : '+escapeHTML(err.message)+'</p>';
+        status.textContent="Le catalogue YoTurkish ne répond pas depuis le navigateur (CORS ou protection du site). Le catalogue turc TMDB reste disponible ci-dessous.";
+        try{
+          const data=await tmdb("/discover/tv?with_original_language=tr&sort_by=popularity.desc&vote_count.gte=1");
+          renderGrid("turkishGrid",(data.results||[]).slice(0,12).map(x=>({...x,media_type:"tv"})));
+        }catch(e){grid.innerHTML='<p class="small">Impossible de charger les catalogues pour le moment.</p>';}
       }
     };
-    try{
-      const genres=await tmdb("/genre/tv/list");
-      const preferred=["Action & Adventure","Comédie","Crime","Drame","Familial","Mystère","Science-Fiction & Fantastique","Soap","War & Politics"];
-      const all=genres.genres||[];
-      const ordered=preferred.map(name=>all.find(g=>g.name.toLowerCase()===name.toLowerCase())).filter(Boolean);
-      all.forEach(g=>{if(!ordered.some(x=>x.id===g.id))ordered.push(g);});
-      $("turkishGenreBar").innerHTML='<button class="genre-chip active" data-turkish-genre="">Tout</button>'+ordered.map(g=>'<button class="genre-chip" data-turkish-genre="'+g.id+'">'+escapeHTML(g.name)+'</button>').join("");
-      $("turkishGenreBar").addEventListener("click",ev=>{
-        const chip=ev.target.closest("[data-turkish-genre]");if(!chip)return;
-        $("turkishGenreBar").querySelectorAll(".genre-chip").forEach(b=>b.classList.toggle("active",b===chip));
-        loadTurkish(chip.dataset.turkishGenre,$("turkishSearch").value.trim());
-      });
-      $("turkishSearch").addEventListener("keydown",ev=>{
-        if(ev.key==="Enter")loadTurkish("",ev.target.value.trim());
-      });
-      await loadTurkish();
-    }catch(err){
-      $("turkishResults").innerHTML='<p class="small">Impossible de charger les genres : '+escapeHTML(err.message)+'</p>';
-    }
+    $("turkishSearch").addEventListener("keydown",ev=>{
+      if(ev.key==="Enter")loadYoTurkish(ev.target.value.trim()||"turkish");
+    });
+    loadYoTurkish("turkish");
     return;
   }
   if(page==="favorites"){
