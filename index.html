@@ -700,6 +700,19 @@ nav button:hover{color:#fff;background:rgba(255,255,255,.075)}
   header{padding-top:max(9px,env(safe-area-inset-top))}
 }
 
+
+/* Accès rapide au haut de page sur téléphone */
+#backToTop{
+  display:none;position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));
+  z-index:4;width:46px;height:46px;padding:0;border-radius:50%;
+  border:1px solid rgba(255,255,255,.2);background:rgba(233,75,98,.94);
+  color:#fff;font-size:21px;font-weight:800;box-shadow:0 8px 26px #0008;
+  opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;
+}
+#backToTop.visible{opacity:1;transform:translateY(0)}
+@media(max-width:650px){#backToTop{display:grid;place-items:center;pointer-events:none}#backToTop.visible{pointer-events:auto}}
+@media(prefers-reduced-motion:reduce){#backToTop{transition:none}}
+
 </style>
 </head>
 <body>
@@ -753,6 +766,7 @@ nav button:hover{color:#fff;background:rgba(255,255,255,.075)}
   <br>Ce produit utilise l'API TMDB mais n'est ni approuvé ni certifié par TMDB.
 </footer>
 
+<button id="backToTop" type="button" aria-label="Retour en haut" title="Retour en haut">↑</button>
 <script>
 const $ = id => document.getElementById(id);
 const API = "https://api.themoviedb.org/3";
@@ -1261,6 +1275,17 @@ document.addEventListener("keydown",e=>{
   if(best){best.focus();best.scrollIntoView({block:"nearest",inline:"nearest",behavior:"smooth"});}
   e.preventDefault();
 });
+
+
+const backToTop=$("backToTop");
+if(backToTop){
+  const updateBackToTop=()=>{
+    backToTop.classList.toggle("visible",window.scrollY>550);
+  };
+  window.addEventListener("scroll",updateBackToTop,{passive:true});
+  backToTop.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
+  updateBackToTop();
+}
 
 showPage("home");
 </script>
