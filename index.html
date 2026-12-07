@@ -597,6 +597,17 @@ nav button:hover{color:#fff;background:rgba(255,255,255,.075)}
 .detail-page{min-height:100%;overflow:visible!important}
 .detail-topline{scroll-margin-top:0}
 
+
+/* Reprise de lecture */
+.resume-list{display:flex;flex-direction:column;gap:12px;padding:4px 2px 12px}
+.resume-card{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:17px 19px;background:linear-gradient(110deg,#191c25,#11131a);border:1px solid #ffffff18;border-radius:12px}
+.resume-card-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:7px}
+.resume-card-info strong{font-size:14px;color:#f5f4f1}
+.resume-card-info span{font-size:11px;color:#a5a9b5}
+.resume-track{height:4px;max-width:360px;background:#ffffff20;border-radius:8px;overflow:hidden}
+.resume-track i{display:block;height:100%;background:#e94b62;border-radius:8px}
+.resume-card button{white-space:nowrap;font-size:11px;padding:10px 14px}
+@media(max-width:520px){.resume-card{align-items:flex-start;flex-direction:column}.resume-card button{align-self:flex-end}}
 </style>
 </head>
 <body>
@@ -688,6 +699,42 @@ function streams(){
 function saveStreams(list){
   localStorage.setItem("mystream_streams",JSON.stringify(list));
 }
+function playbackProgress(){
+  try{return JSON.parse(localStorage.getItem("mystream_progress")||"{}");}catch(e){return {};}
+}
+function savePlaybackProgress(){
+  if(!currentStream)return;
+  const video=$("video");
+  const duration=video.duration;
+  const position=video.currentTime;
+  if(!Number.isFinite(duration)||duration<=0||!Number.isFinite(position))return;
+  const progress=playbackProgress();
+  if(position>=duration-8){delete progress[String(currentStream.id)];}
+  else if(position>=5){progress[String(currentStream.id)]={position,duration,title:currentStream.title,url:currentStream.url,updatedAt:Date.now()};}
+  localStorage.setItem("mystream_progress",JSON.stringify(progress));
+  lastProgressSave=Date.now();
+  renderResumeSection();
+}
+function clearPlaybackProgress(id){
+  const progress=playbackProgress();
+  delete progress[String(id)];
+  localStorage.setItem("mystream_progress",JSON.stringify(progress));
+  renderResumeSection();
+}
+function renderResumeSection(){
+  const grid=$("resumeGrid");
+  const section=$("resumeSection");
+  if(!grid||!section)return;
+  const saved=playbackProgress();
+  const list=streams().filter(stream=>saved[String(stream.id)]&&saved[String(stream.id)].position>0);
+  section.classList.toggle("hidden",list.length===0);
+  grid.innerHTML=list.map(stream=>{
+    const item=saved[String(stream.id)];
+    const percent=Math.max(1,Math.min(99,Math.round(item.position/item.duration*100)));
+    const timeLeft=Math.max(0,Math.floor((item.duration-item.position)/60));
+    return `<article class="resume-card"><div class="resume-card-info"><strong>${escapeHTML(stream.title)}</strong><span>${percent}% regardé · environ ${timeLeft} min restantes</span><div class="resume-track"><i style="width:${percent}%"></i></div></div><button class="primary" data-resume="${stream.id}">▶ Reprendre</button></article>`;
+  }).join("");
+}
 function isFavorite(item){
   return favorites().some(x=>x.id===item.id && x.media_type===item.media_type);
 }
@@ -770,7 +817,7 @@ async function showPage(page){
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
   const content=$("content");
   content.innerHTML="";
-  if(page==="home"){content.innerHTML='<section class="section"><h2>Tendances</h2><div id="trending" class="grid"></div></section><section class="section"><h2>Films populaires</h2><div id="popularMovies" class="grid"></div></section><section class="section"><h2>Séries populaires</h2><div id="popularShows" class="grid"></div></section>';await loadHome();return;}
+  if(page==="home"){content.innerHTML='<section id="resumeSection" class="section hidden"><h2>Reprendre la lecture</h2><div id="resumeGrid" class="resume-list"></div></section><section class="section"><h2>Tendances</h2><div id="trending" class="grid"></div></section><section class="section"><h2>Films populaires</h2><div id="popularMovies" class="grid"></div></section><section class="section"><h2>Séries populaires</h2><div id="popularShows" class="grid"></div></section>';renderResumeSection();await loadHome();return;}
   if(page==="library"){
     content.innerHTML=`<section class="section"><h2>Ma bibliothèque vidéo</h2>
       <div class="panel">
@@ -780,6 +827,7 @@ async function showPage(page){
         <div class="actions"><button class="primary" id="addStream">Ajouter à ma bibliothèque</button></div>
         <p class="small">Les liens sont enregistrés uniquement dans ce navigateur.</p>
       </div>
+      <section id="resumeSection" class="section hidden"><h2>Reprendre la lecture</h2><div id="resumeGrid" class="resume-list"></div></section>
       <div id="streamList" class="grid"></div></section>`;
     renderStreams();
     $("addStream").onclick=()=>{
@@ -825,6 +873,7 @@ async function showPage(page){
 }
 
 function renderStreams(){
+  renderResumeSection();
   const list=streams();
   $("streamList").innerHTML=list.map(s=>`<div class="panel">
     <strong>${escapeHTML(s.title)}</strong>
@@ -947,20 +996,29 @@ function closeModal(){
   if(scroller)scroller.scrollTop=0;
 }
 
-function playStream(stream){
+function playStream(stream,resumeAt=0){
   const video=$("video");
   stopPlayer();
+  currentStream=stream;
+  lastProgressSave=0;
   $("player").classList.remove("hidden");
   $("playingTitle").textContent=stream.title;
-  $("playerMessage").textContent="";
+  $("playerMessage").textContent=resumeAt>0?"Reprise de la lecture…":"";
+  const startPlayback=()=>{
+    if(resumeAt>0&&Number.isFinite(video.duration)&&video.duration>0){
+      video.currentTime=Math.min(resumeAt,Math.max(0,video.duration-2));
+    }
+    video.play().then(()=>{$("playerMessage").textContent="";}).catch(()=>{$("playerMessage").textContent="Appuie sur Lecture pour démarrer.";});
+  };
   if(video.canPlayType("application/vnd.apple.mpegurl")){
     video.src=stream.url;
-    video.play().catch(()=>{$("playerMessage").textContent="Appuie sur Lecture pour démarrer.";});
+    video.addEventListener("loadedmetadata",startPlayback,{once:true});
+    if(video.readyState>=1)startPlayback();
   }else if(window.Hls && Hls.isSupported()){
     hls=new Hls();
     hls.loadSource(stream.url);
     hls.attachMedia(video);
-    hls.on(Hls.Events.MANIFEST_PARSED,()=>video.play().catch(()=>{}));
+    hls.on(Hls.Events.MANIFEST_PARSED,()=>startPlayback());
     hls.on(Hls.Events.ERROR,(event,data)=>{
       if(data.fatal)$("playerMessage").textContent="Lecture impossible. Le flux peut être indisponible ou bloqué par le serveur.";
     });
@@ -969,11 +1027,18 @@ function playStream(stream){
   }
 }
 function stopPlayer(){
+  savePlaybackProgress();
   const video=$("video");
   if(hls){hls.destroy();hls=null;}
   video.pause();video.removeAttribute("src");video.load();
+  currentStream=null;
 }
 function closePlayer(){stopPlayer();$("player").classList.add("hidden");}
+$("video").addEventListener("timeupdate",()=>{
+  if(currentStream&&Date.now()-lastProgressSave>5000)savePlaybackProgress();
+});
+$("video").addEventListener("pause",()=>{if(currentStream)savePlaybackProgress();});
+$("video").addEventListener("ended",()=>{if(currentStream)clearPlaybackProgress(currentStream.id);});
 
 document.addEventListener("click",e=>{
   const page=e.target.closest("[data-page]");
@@ -994,6 +1059,8 @@ document.addEventListener("click",e=>{
   }
   const open=e.target.closest("[data-open]");
   if(open){const [type,id]=open.dataset.open.split(":");openDetails(type,id);return;}
+  const resume=e.target.closest("[data-resume]");
+  if(resume){const s=streams().find(x=>String(x.id)===resume.dataset.resume);const p=playbackProgress()[resume.dataset.resume];if(s)playStream(s,p?.position||0);return;}
   const play=e.target.closest("[data-play]");
   if(play){const s=streams().find(x=>String(x.id)===play.dataset.play);if(s)playStream(s);return;}
   const del=e.target.closest("[data-delete]");
