@@ -739,6 +739,7 @@ nav button:hover{color:#fff;background:rgba(255,255,255,.075)}
 @media(prefers-reduced-motion:reduce){
   .grid{scroll-behavior:auto}
 }
+.yoturkish-frame-wrap{width:100%;height:min(78vh,900px);min-height:520px;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#111}.yoturkish-frame{width:100%;height:100%;border:0;background:#fff}@media(max-width:650px){.yoturkish-frame-wrap{height:75vh;min-height:480px}}
 .stream-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0}.stream-toolbar label{font-size:14px;color:var(--muted,#aaa)}.stream-toolbar select{max-width:100%;min-height:42px;padding:8px 12px;border-radius:10px;background:var(--panel,#1b1b1b);color:inherit;border:1px solid var(--border,#444);font:inherit}
 .stream-field-label{display:block;margin:10px 0 6px;color:var(--muted,#aaa);font-size:14px}.stream-category-counts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}.stream-category-counts span{padding:7px 11px;border:1px solid var(--border,#444);border-radius:999px;font-size:13px;color:var(--muted,#aaa)}.stream-category-counts strong{color:inherit;margin-left:4px}.stream-toolbar{align-items:center}
 </style>
@@ -752,6 +753,7 @@ nav button:hover{color:#fff;background:rgba(255,255,255,.075)}
     <button data-page="shows">Séries</button>
     <button data-page="favorites">Favoris ♥</button>
     <button data-page="library">Ma bibliothèque</button>
+    <button data-page="yoturkish">🇹🇷 YoTurkish</button>
   </nav>
   <input id="search" class="search" placeholder="Rechercher..." aria-label="Rechercher">
 </header>
@@ -1030,6 +1032,17 @@ async function showPage(page){
       const list=streams();list.push({id:Date.now(),title,url,category});
       saveStreams(list);$("streamTitle").value="";$("streamUrl").value="";$("streamType").value="other";renderStreams();
     };
+    return;
+  }
+  if(page==="yoturkish"){
+    content.innerHTML=`<section class="section">
+      <div class="genre-heading"><h2>🇹🇷 Séries turques · YoTurkish</h2><a href="https://yoturkish.to/" target="_blank" rel="noopener noreferrer" class="small">Ouvrir YoTurkish dans un nouvel onglet ↗</a></div>
+      <div class="panel">
+        <p>Catalogue, recherche, genres et épisodes YoTurkish. Sélectionne une série ou un épisode dans le lecteur ci-dessous.</p>
+        <p class="small">Si le site refuse l’affichage intégré, utilise le bouton « Ouvrir YoTurkish ». La lecture intégrée dans MyStream dépend des lecteurs tiers et de leur compatibilité ; les flux directs autorisés peuvent toujours être ajoutés dans Ma bibliothèque.</p>
+      </div>
+      <div class="yoturkish-frame-wrap"><iframe class="yoturkish-frame" src="https://yoturkish.to/" title="Catalogue YoTurkish" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; picture-in-picture"></iframe></div>
+    </section>`;
     return;
   }
   if(page==="favorites"){
