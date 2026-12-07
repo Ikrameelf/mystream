@@ -669,6 +669,8 @@ let apiKey = localStorage.getItem("mystream_tmdb_key") || "";
 let currentPage = "home";
 let currentItems = [];
 let hls = null;
+let currentStream = null;
+let lastProgressSave = 0;
 
 function getKey(){
   if(!apiKey){
