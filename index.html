@@ -598,6 +598,13 @@ nav button:hover{color:#fff;background:rgba(255,255,255,.075)}
 .detail-topline{scroll-margin-top:0}
 
 
+/* Progression visible dans la bibliothèque personnelle */
+.stream-panel{position:relative}
+.stream-progress{margin-top:12px;max-width:420px}
+.stream-progress-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:#a5a9b5;font-size:10px;letter-spacing:.08em}
+.stream-progress-label strong{color:#f5f4f1;font-size:11px}
+.stream-progress-track{height:5px;background:#ffffff20;border-radius:8px;overflow:hidden}
+.stream-progress-track i{display:block;height:100%;background:#e94b62;border-radius:8px;transition:width .25s ease}
 /* Reprise de lecture */
 .resume-list{display:flex;flex-direction:column;gap:12px;padding:4px 2px 12px}
 .resume-card{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:17px 19px;background:linear-gradient(110deg,#191c25,#11131a);border:1px solid #ffffff18;border-radius:12px}
@@ -1049,12 +1056,22 @@ async function showPage(page){
 function renderStreams(){
   renderResumeSection();
   const list=streams();
-  $("streamList").innerHTML=list.map(s=>`<div class="panel">
-    <strong>${escapeHTML(s.title)}</strong>
-    <div class="actions">
-      <button class="primary" data-play="${s.id}">▶ Lire</button>
-      <button data-delete="${s.id}">Supprimer</button>
-    </div></div>`).join("") || "<p>Aucune vidéo ajoutée pour le moment.</p>";
+  const saved=playbackProgress();
+  $("streamList").innerHTML=list.map(s=>{
+    const item=saved[String(s.id)];
+    const percent=item&&Number.isFinite(item.duration)&&item.duration>0
+      ?Math.max(1,Math.min(99,Math.round(item.position/item.duration*100))):0;
+    const progress=percent>0
+      ?`<div class="stream-progress" aria-label="${percent}% regardé"><div class="stream-progress-label"><span>EN COURS</span><strong>${percent}%</strong></div><div class="stream-progress-track"><i style="width:${percent}%"></i></div></div>`
+      :"";
+    return `<div class="panel stream-panel">
+      <strong>${escapeHTML(s.title)}</strong>
+      ${progress}
+      <div class="actions">
+        <button class="primary" data-play="${s.id}">▶ Lire</button>
+        <button data-delete="${s.id}">Supprimer</button>
+      </div></div>`;
+  }).join("") || "<p>Aucune vidéo ajoutée pour le moment.</p>";
 }
 
 async function openDetails(type,id){
